@@ -62,6 +62,22 @@ class Config:
     SQLALCHEMY_DATABASE_URI = _raw_db_url
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
+    @classmethod
+    def validate_production_keys(cls):
+        """Raise RuntimeError if production runs with a missing or default SECRET_KEY."""
+        is_prod = (
+            os.environ.get("FLASK_ENV") == "production" or
+            os.environ.get("ENV") == "production" or
+            bool(os.environ.get("RENDER")) or
+            bool(os.environ.get("VERCEL"))
+        )
+        if is_prod:
+            env_secret = os.environ.get("SECRET_KEY", "").strip()
+            if not env_secret or env_secret == "spaceloop-dev-secret-key-change-in-prod-2026":
+                raise RuntimeError(
+                    "FATAL: Production environment requires an explicit strong SECRET_KEY environment variable."
+                )
+
     # Security: Cookie & Session hardening (Findings 11 & 12)
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"

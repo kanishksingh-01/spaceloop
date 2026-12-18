@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+import os
 import re
 from models import db, User, PasswordResetToken, EmailVerificationToken
 from backend.modules.auth.email_validation import validate_email_address
@@ -90,92 +91,50 @@ class AuthService:
 
         user = User.query.filter(db.func.lower(User.email) == clean_email).first()
 
-        # Self-healing provision for universal master demo & admin accounts
-        DEMO_VALID_PASSWORDS = ("password123", "DemoHost@2025!", "demo123", "Demo@2025!")
-        if clean_email in ("demo@spaceloop.in", "admin@spaceloop.in") and password in DEMO_VALID_PASSWORDS:
-            if not user or not any(user.check_password(p) for p in DEMO_VALID_PASSWORDS) or not user.is_email_verified or not user.is_host_verified:
-                from werkzeug.security import generate_password_hash
-                is_admin_flag = (clean_email == "admin@spaceloop.in")
-                if not user:
-                    user = User(
-                        name="SpaceLoop Platform Admin" if is_admin_flag else "Demo User",
-                        first_name="Platform" if is_admin_flag else "Demo",
-                        last_name="Admin" if is_admin_flag else "User",
-                        email=clean_email,
-                        password_hash=generate_password_hash("password123"),
-                        role="both",
-                        bio="SpaceLoop System Administrator" if is_admin_flag else "Official SpaceLoop universal master demo account.",
-                        phone="+91 99999 00000" if is_admin_flag else "+91 98000 11223",
-                        is_admin=True,
-                        is_active=True,
-                        is_email_verified=True,
-                        is_host_verified=True,
-                        discom_provider="TPDDL (Tata Power Delhi)",
-                        discom_ca_masked="***9999" if is_admin_flag else "***1234",
-                        upi_verified=True,
-                        upi_vpa_masked="admin***@oksbi" if is_admin_flag else "demo***@okhdfcbank",
-                        bank_beneficiary_name="SpaceLoop Platform Admin" if is_admin_flag else "Demo User",
-                        is_student_verified=True,
-                        college_name="IIT Delhi",
-                        college_email="admin@iitd.ac.in" if is_admin_flag else "demo@iitd.ac.in",
-                        student_id_masked="***9999",
-                        is_aadhaar_verified=True,
-                        aadhaar_masked="XXXXXXXX9999",
-                        objective_trust_score=100.0 if is_admin_flag else 99.5,
-                        on_time_vacate_rate=100.0,
-                        cleanliness_match_rate=100.0 if is_admin_flag else 99.0,
-                        total_completed_hours=100.0 if is_admin_flag else 50.0,
-                        dispute_count=0,
-                        mfa_enabled=False
-                    )
-                    db.session.add(user)
-                else:
-                    user.name = "SpaceLoop Platform Admin" if is_admin_flag else "Demo User"
-                    user.first_name = "Platform" if is_admin_flag else "Demo"
-                    user.last_name = "Admin" if is_admin_flag else "User"
-                    user.password_hash = generate_password_hash("password123")
-                    user.role = "both"
-                    user.is_admin = True
-                    user.is_active = True
-                    user.is_email_verified = True
-                    user.is_host_verified = True
-                    user.mfa_enabled = False
-                db.session.commit()
-
-        # Self-healing provision for platform owner / developer account
-        if clean_email == "kanishksingh0005@gmail.com" and password:
-            from werkzeug.security import generate_password_hash
-            if not user:
-                user = User(
-                    name="Kanishk Singh",
-                    first_name="Kanishk",
-                    last_name="Singh",
-                    email=clean_email,
-                    password_hash=generate_password_hash(password),
-                    role="both",
-                    bio="SpaceLoop Platform Owner & Lead Developer.",
-                    phone="+91 98000 11223",
-                    is_admin=True,
-                    is_active=True,
-                    is_email_verified=True,
-                    is_host_verified=True,
-                    is_student_verified=True,
-                    college_name="IIT Delhi",
-                    objective_trust_score=99.5,
-                    on_time_vacate_rate=100.0,
-                    cleanliness_match_rate=99.0,
-                    total_completed_hours=50.0,
-                    dispute_count=0,
-                    mfa_enabled=False
-                )
-                db.session.add(user)
-                db.session.commit()
-            else:
-                if not user.check_password(password) or not user.is_email_verified or not user.is_active:
-                    user.password_hash = generate_password_hash(password)
-                    user.is_email_verified = True
-                    user.is_active = True
-                    user.mfa_enabled = False
+        # Optional dev-only demo account auto-provisioning (never enabled by default)
+        if os.environ.get("ALLOW_DEMO_ACCOUNT_RESET", "").lower() in ("true", "1"):
+            DEMO_VALID_PASSWORDS = ("password123", "DemoHost@2025!", "demo123", "Demo@2025!")
+            if clean_email in ("demo@spaceloop.in", "admin@spaceloop.in") and password in DEMO_VALID_PASSWORDS:
+                if not user or not any(user.check_password(p) for p in DEMO_VALID_PASSWORDS) or not user.is_email_verified or not user.is_host_verified:
+                    from werkzeug.security import generate_password_hash
+                    is_admin_flag = (clean_email == "admin@spaceloop.in")
+                    if not user:
+                        user = User(
+                            name="SpaceLoop Platform Admin" if is_admin_flag else "Demo User",
+                            first_name="Platform" if is_admin_flag else "Demo",
+                            last_name="Admin" if is_admin_flag else "User",
+                            email=clean_email,
+                            password_hash=generate_password_hash("password123"),
+                            role="both",
+                            bio="SpaceLoop System Administrator" if is_admin_flag else "Official SpaceLoop universal master demo account.",
+                            phone="+91 99999 00000" if is_admin_flag else "+91 98000 11223",
+                            is_admin=True,
+                            is_active=True,
+                            is_email_verified=True,
+                            is_host_verified=True,
+                            discom_provider="TPDDL (Tata Power Delhi)",
+                            discom_ca_masked="***9999" if is_admin_flag else "***1234",
+                            upi_verified=True,
+                            upi_vpa_masked="admin***@oksbi" if is_admin_flag else "demo***@okhdfcbank",
+                            bank_beneficiary_name="SpaceLoop Platform Admin" if is_admin_flag else "Demo User",
+                            is_student_verified=True,
+                            college_name="IIT Delhi",
+                            college_email="admin@iitd.ac.in" if is_admin_flag else "demo@iitd.ac.in",
+                            student_id_masked="***9999",
+                            is_aadhaar_verified=True,
+                            aadhaar_masked="XXXXXXXX9999",
+                            objective_trust_score=100.0 if is_admin_flag else 99.5,
+                            on_time_vacate_rate=100.0,
+                            cleanliness_match_rate=100.0 if is_admin_flag else 99.0,
+                            total_completed_hours=100.0 if is_admin_flag else 50.0,
+                            dispute_count=0,
+                            mfa_enabled=False
+                        )
+                        db.session.add(user)
+                    else:
+                        user.password_hash = generate_password_hash("password123")
+                        user.is_email_verified = True
+                        user.is_host_verified = True
                     db.session.commit()
 
         if not user or not user.is_active:

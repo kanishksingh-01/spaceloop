@@ -382,38 +382,22 @@ def api_host_register():
     if not upi_res.get("success"):
         return jsonify({"success": False, "error": f"Payout verification failed: {upi_res.get('error')}"}), 400
 
-    # 3. Create host user or elevate existing user
+    # 3. Create host user (never overwrite or elevate existing account via unauthenticated register)
     clean_email = email.lower().strip()
     existing_user = User.query.filter(db.func.lower(User.email) == clean_email).first()
     if existing_user:
-        if not getattr(existing_user, "is_email_verified", False):
-            existing_user.set_password(password)
-            user = existing_user
-            if user.role == "seeker":
-                user.role = "both"
-            elif user.role not in ("host", "owner", "both"):
-                user.role = "host"
-            raw_token, _ = AuthService.create_email_verification_token(user.id)
-        elif not existing_user.check_password(password):
-            return jsonify({"success": False, "error": "An account with this email already exists. Please sign in or use a different email."}), 400
-        else:
-            user = existing_user
-            if user.role == "seeker":
-                user.role = "both"
-            elif user.role not in ("host", "owner", "both"):
-                user.role = "host"
-            raw_token, _ = AuthService.create_email_verification_token(user.id)
-    else:
-        user, raw_token, error = AuthService.register_user(
-            first_name=first_name,
-            last_name=last_name,
-            email=email,
-            password=password,
-            confirm_password=confirm_password,
-            role="host"
-        )
-        if not user:
-            return jsonify({"success": False, "error": error}), 400
+        return jsonify({"success": False, "error": "An account with this email already exists. Please sign in or use a different email."}), 400
+
+    user, raw_token, error = AuthService.register_user(
+        first_name=first_name,
+        last_name=last_name,
+        email=email,
+        password=password,
+        confirm_password=confirm_password,
+        role="host"
+    )
+    if not user:
+        return jsonify({"success": False, "error": error}), 400
 
     # Persist verified infrastructure credentials
     user.is_host_verified = True
@@ -555,6 +539,14 @@ def api_digilocker_login():
         db.session.add(user)
         db.session.commit()
     else:
+        # Prevent account takeover: existing DigiLocker account requires matching account password
+        provided_password = data.get("password", "")
+        if not provided_password or not user.check_password(provided_password):
+            record_audit("AUTH_DIGILOCKER_HIJACK_BLOCKED", user_id=user.id, details={"email": synthetic_email})
+            return jsonify({
+                "success": False,
+                "error": "An account already exists for this Aadhaar credential. Please provide your account password to sign in."
+            }), 401
         user.is_aadhaar_verified = True
         user.aadhaar_masked = masked
         db.session.commit()

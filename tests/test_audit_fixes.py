@@ -90,6 +90,12 @@ class TestAuditSecurityFixes(unittest.TestCase):
 
     def test_finding5_digilocker_and_sso_random_passwords(self):
         """Finding 5: DigiLocker & SSO users must not have static backdoor passwords."""
+        with self.app.app_context():
+            existing_dl = User.query.filter_by(email="aadhaar_xxxxxxxx9012@spaceloop.in").first()
+            if existing_dl:
+                db.session.delete(existing_dl)
+                db.session.commit()
+
         # Test DigiLocker registration
         dl_payload = {
             "name": "Audit Aadhaar Test",
@@ -190,9 +196,19 @@ class TestAuditSecurityFixes(unittest.TestCase):
                 u.set_password("OldPassword123!")
             db.session.commit()
 
-        # 1. Request password reset
+        # 1. Request password reset (isolated to DevelopmentEmailAdapter)
+        from unittest.mock import patch
+        from backend.modules.email import EmailService
         DevelopmentEmailAdapter.last_sent = None
-        req_res = self.client.post("/api/v1/auth/forgot-password", json={"email": reset_email})
+        clean_env = {"EMAIL_PROVIDER": "", "BREVO_API_KEY": "", "RESEND_API_KEY": "", "SMTP_HOST": "", "SMTP_USER": ""}
+        with patch.dict("os.environ", clean_env, clear=False), \
+             patch.object(Config, "EMAIL_PROVIDER", ""), \
+             patch.object(Config, "BREVO_API_KEY", ""), \
+             patch.object(Config, "RESEND_API_KEY", ""), \
+             patch.object(Config, "SMTP_HOST", ""), \
+             patch.object(Config, "SMTP_USER", ""):
+            EmailService.set_adapter(DevelopmentEmailAdapter())
+            req_res = self.client.post("/api/v1/auth/forgot-password", json={"email": reset_email})
         self.assertEqual(req_res.status_code, 200)
         self.assertTrue(req_res.get_json()["success"])
 

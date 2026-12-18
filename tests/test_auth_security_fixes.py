@@ -55,12 +55,14 @@ class TestAuthSecurityFixes(unittest.TestCase):
                     last_name="Test",
                     email=test_email,
                     role="seeker",
-                    is_active=True
+                    is_active=True,
+                    is_email_verified=True
                 )
                 user.set_password("CorrectSecurePassword123!")
                 db.session.add(user)
                 db.session.commit()
             else:
+                user.is_email_verified = True
                 user.set_password("CorrectSecurePassword123!")
                 db.session.commit()
 
@@ -192,7 +194,8 @@ class TestAuthSecurityFixes(unittest.TestCase):
                 last_name="Test",
                 email=test_email,
                 role="seeker",
-                is_active=True
+                is_active=True,
+                is_email_verified=True
             )
             user.set_password("OldPassword123!")
             db.session.add(user)

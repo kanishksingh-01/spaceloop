@@ -201,8 +201,11 @@ def create_app():
         if request.path.startswith("/api/") and request.method in ("POST", "PUT", "DELETE", "PATCH"):
             if request.path in ("/api/health",):
                 return None
-            # If session is authenticated with ambient cookie, enforce custom header
-            if session.get("_user_id") and not app.config.get("TESTING"):
+            # If session is authenticated or carries a session cookie, enforce custom header
+            enforce_csrf = bool(app.config.get("ENFORCE_API_CSRF_IN_TESTS") or not app.config.get("TESTING"))
+            session_cookie_name = app.config.get("SESSION_COOKIE_NAME", "session")
+            has_session_cookie = bool(session.get("_user_id") or request.cookies.get(session_cookie_name))
+            if has_session_cookie and enforce_csrf:
                 has_anti_csrf = bool(
                     request.headers.get("X-Requested-With") or
                     request.headers.get("X-SpaceLoop-Client") or
@@ -212,7 +215,7 @@ def create_app():
                 if not has_anti_csrf:
                     return jsonify({
                         "success": False,
-                        "error": "Cross-Site Request Forgery validation failed: Missing anti-CSRF custom header."
+                        "error": "CSRF validation failed: Missing anti-CSRF custom header."
                     }), 403
 
     @app.route("/api/health")
