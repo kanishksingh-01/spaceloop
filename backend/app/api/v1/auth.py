@@ -7,7 +7,7 @@ from models import db, User, MFARecoveryCode
 from config import Config
 from backend.app.extensions import limiter
 from backend.modules.auth.service import AuthService
-from backend.modules.auth.session import set_active_context
+from backend.modules.auth.session import set_active_context, generate_session_token
 from backend.modules.auth.audit import record_audit
 from backend.modules.auth.email_service import EmailService
 from backend.modules.auth.email_validation import validate_email_address
@@ -144,6 +144,7 @@ def api_login():
     return jsonify({
         "success": True,
         "message": "Login successful",
+        "session_token": generate_session_token(user.id),
         "user": safe_user_profile(user)
     }), 200
 
@@ -242,6 +243,7 @@ def api_seeker_login():
         "success": True,
         "message": "Seeker authenticated successfully",
         "portal": "seeker",
+        "session_token": generate_session_token(user.id),
         "user": safe_user_profile(user)
     }), 200
 
@@ -345,6 +347,7 @@ def api_host_login():
         "success": True,
         "message": "Host authenticated successfully",
         "portal": "host",
+        "session_token": generate_session_token(user.id),
         "user": safe_user_profile(user)
     }), 200
 
@@ -556,6 +559,7 @@ def api_digilocker_login():
     return jsonify({
         "success": True,
         "message": "DigiLocker authentication verified",
+        "session_token": generate_session_token(user.id),
         "user": safe_user_profile(user)
     }), 200
 
@@ -622,6 +626,7 @@ def api_student_sso_login():
     return jsonify({
         "success": True,
         "message": "Student SSO authentication successful",
+        "session_token": generate_session_token(user.id),
         "user": safe_user_profile(user)
     }), 200
 
@@ -823,6 +828,7 @@ def api_mfa_verify_login():
         "success": True,
         "message": "Authenticated successfully with two-factor authentication.",
         "portal": context,
+        "session_token": generate_session_token(user.id),
         "user": safe_user_profile(user)
     }), 200
 
@@ -956,6 +962,7 @@ def api_instant_verify():
         "success": True,
         "message": f"Account for {target_user.email} verified! Logging you in...",
         "portal": portal,
+        "session_token": generate_session_token(target_user.id),
         "user": safe_user_profile(target_user)
     }), 200
 
@@ -1043,6 +1050,7 @@ def api_verify_email():
         "success": True,
         "message": message,
         "portal": portal if user else "seeker",
+        "session_token": generate_session_token(user.id) if user else None,
         "user": safe_user_profile(user) if user else None
     }), 200
 

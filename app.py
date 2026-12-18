@@ -109,25 +109,20 @@ def create_app():
 
     @login_manager.request_loader
     def load_user_from_request(req):
-        # 1. Bearer Token Auth
+        # Accept ONLY cryptographically signed Bearer session tokens (never raw numeric IDs or X-User-Id)
         auth_header = req.headers.get("Authorization", "")
         if auth_header.startswith("Bearer "):
             token = auth_header.split(" ", 1)[1].strip()
-            if token.isdigit():
-                return User.query.get(int(token))
-            try:
-                from backend.modules.auth.session import verify_session_token
-                uid = verify_session_token(token)
-                if uid:
-                    return User.query.get(int(uid))
-            except Exception:
-                pass
-
-        # 2. X-User-Id Header Fallback
-        user_id_header = req.headers.get("X-User-Id", "")
-        if user_id_header.isdigit():
-            return User.query.get(int(user_id_header))
-
+            if token:
+                try:
+                    from backend.modules.auth.session import verify_session_token
+                    uid = verify_session_token(token)
+                    if uid:
+                        user = User.query.get(int(uid))
+                        if user and user.is_active:
+                            return user
+                except Exception:
+                    pass
         return None
 
     @login_manager.unauthorized_handler

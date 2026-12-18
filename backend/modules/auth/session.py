@@ -1,4 +1,26 @@
-from flask import session
+from flask import session, current_app
+from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
+
+_SESSION_TOKEN_SALT = "spaceloop-session-token"
+
+
+def generate_session_token(user_id: int) -> str:
+    """Create a cryptographically signed session token for cross-origin API auth."""
+    serializer = URLSafeTimedSerializer(current_app.config["SECRET_KEY"], salt=_SESSION_TOKEN_SALT)
+    return serializer.dumps({"uid": int(user_id)})
+
+
+def verify_session_token(token: str, max_age: int = 7 * 86400) -> int | None:
+    """Verify a signed session token and return the user id, or None if invalid/expired."""
+    if not token or not isinstance(token, str):
+        return None
+    try:
+        serializer = URLSafeTimedSerializer(current_app.config["SECRET_KEY"], salt=_SESSION_TOKEN_SALT)
+        payload = serializer.loads(token, max_age=max_age)
+        uid = payload.get("uid") if isinstance(payload, dict) else None
+        return int(uid) if uid is not None else None
+    except (BadSignature, SignatureExpired, ValueError, TypeError):
+        return None
 
 
 def get_active_context(user) -> str:

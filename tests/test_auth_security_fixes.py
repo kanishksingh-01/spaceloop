@@ -320,6 +320,32 @@ class TestAuthSecurityFixes(unittest.TestCase):
             else:
                 os.environ.pop("SECRET_KEY", None)
 
+    def test_header_user_id_and_numeric_bearer_spoofing_blocked(self):
+        """Raw X-User-Id and numeric Bearer <id> headers must be rejected; only signed tokens work."""
+        from backend.modules.auth.session import generate_session_token
+        with self.app.app_context():
+            target = User.query.filter_by(is_active=True).first()
+            self.assertIsNotNone(target)
+            target_id = target.id
+            signed_token = generate_session_token(target_id)
+
+        # Spoofed X-User-Id header -> 401
+        res_hdr = self.client.get("/api/v1/auth/me", headers={"X-User-Id": str(target_id)})
+        self.assertEqual(res_hdr.status_code, 401)
+
+        # Spoofed raw numeric Bearer token -> 401
+        res_num = self.client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {target_id}"})
+        self.assertEqual(res_num.status_code, 401)
+
+        # Tampered signed token -> 401
+        res_bad = self.client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {signed_token}tampered"})
+        self.assertEqual(res_bad.status_code, 401)
+
+        # Valid cryptographically signed session token -> 200
+        res_ok = self.client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {signed_token}"})
+        self.assertEqual(res_ok.status_code, 200)
+        self.assertEqual(res_ok.get_json()["user"]["id"], target_id)
+
 
 if __name__ == "__main__":
     unittest.main()

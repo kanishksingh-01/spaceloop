@@ -31,6 +31,18 @@ export const MASTER_DEMO_USER: User = {
   mfa_enabled: false
 };
 
+function persistAuthSession(user: User, sessionToken?: string) {
+  localStorage.setItem('spaceloop_user', JSON.stringify(user));
+  if (sessionToken) {
+    localStorage.setItem('spaceloop_session_token', sessionToken);
+  }
+}
+
+function clearAuthSession() {
+  localStorage.removeItem('spaceloop_user');
+  localStorage.removeItem('spaceloop_session_token');
+}
+
 export async function getCurrentUser(): Promise<User | null> {
   try {
     const controller = new AbortController();
@@ -55,7 +67,7 @@ export async function getCurrentUser(): Promise<User | null> {
     // Only clear localStorage if the server explicitly rejected the authentication (401)
     const errStr = (err?.message || '').toLowerCase();
     if (errStr.includes('authentication required') || errStr.includes('unauthorized') || errStr.includes('401')) {
-      localStorage.removeItem('spaceloop_user');
+      clearAuthSession();
       return null;
     }
     // For network timeouts or server cold boots, return cached user to prevent jarring flashes
@@ -76,6 +88,7 @@ export interface LoginResponse {
   success: boolean;
   message?: string;
   user?: User;
+  session_token?: string;
   portal?: string;
   mfa_required?: boolean;
   mfa_token?: string;
@@ -88,7 +101,7 @@ export async function loginUser(email: string, password: string): Promise<LoginR
     body: JSON.stringify({ email, password }),
   });
   if (res?.user && !res?.mfa_required) {
-    localStorage.setItem('spaceloop_user', JSON.stringify(res.user));
+    persistAuthSession(res.user, res.session_token);
   }
   return res;
 }
@@ -99,7 +112,7 @@ export async function seekerLogin(email: string, password: string): Promise<Logi
     body: JSON.stringify({ email, password }),
   });
   if (res?.user && !res?.mfa_required) {
-    localStorage.setItem('spaceloop_user', JSON.stringify(res.user));
+    persistAuthSession(res.user, res.session_token);
   }
   return res;
 }
@@ -127,7 +140,7 @@ export async function hostLogin(email: string, password: string): Promise<LoginR
     body: JSON.stringify({ email, password }),
   });
   if (res?.user && !res?.mfa_required) {
-    localStorage.setItem('spaceloop_user', JSON.stringify(res.user));
+    persistAuthSession(res.user, res.session_token);
   }
   return res;
 }
@@ -194,13 +207,14 @@ export async function digilockerAuth(payload: {
   aadhaar_number: string;
   otp: string;
   role?: string;
-}): Promise<{ success: boolean; user: User; message?: string }> {
-  const res = await request<{ success: boolean; user: User; message?: string }>('/api/v1/auth/digilocker', {
+  password?: string;
+}): Promise<{ success: boolean; user: User; session_token?: string; message?: string }> {
+  const res = await request<{ success: boolean; user: User; session_token?: string; message?: string }>('/api/v1/auth/digilocker', {
     method: 'POST',
     body: JSON.stringify(payload),
   });
   if (res?.user) {
-    localStorage.setItem('spaceloop_user', JSON.stringify(res.user));
+    persistAuthSession(res.user, res.session_token);
   }
   return res;
 }
@@ -210,19 +224,19 @@ export async function studentSsoAuth(payload: {
   college_email: string;
   college_name: string;
   student_id: string;
-}): Promise<{ success: boolean; user: User; message?: string }> {
-  const res = await request<{ success: boolean; user: User; message?: string }>('/api/v1/auth/student-sso', {
+}): Promise<{ success: boolean; user: User; session_token?: string; message?: string }> {
+  const res = await request<{ success: boolean; user: User; session_token?: string; message?: string }>('/api/v1/auth/student-sso', {
     method: 'POST',
     body: JSON.stringify(payload),
   });
   if (res?.user) {
-    localStorage.setItem('spaceloop_user', JSON.stringify(res.user));
+    persistAuthSession(res.user, res.session_token);
   }
   return res;
 }
 
 export async function logoutUser(): Promise<{ success: boolean }> {
-  localStorage.removeItem('spaceloop_user');
+  clearAuthSession();
   return request('/api/v1/auth/logout', {
     method: 'POST',
   });
@@ -270,6 +284,7 @@ export interface MfaVerifyLoginResponse {
   message: string;
   portal?: string;
   user: User;
+  session_token?: string;
   error?: string;
 }
 
@@ -302,7 +317,7 @@ export async function verifyMfaLogin(payload: {
     body: JSON.stringify(payload),
   });
   if (res?.user) {
-    localStorage.setItem('spaceloop_user', JSON.stringify(res.user));
+    persistAuthSession(res.user, res.session_token);
   }
   return res;
 }
@@ -329,20 +344,24 @@ export async function resendEmailVerification(email?: string): Promise<{ success
   });
 }
 
-export async function verifyEmailToken(token: string): Promise<{ success: boolean; message: string; user?: User }> {
-  return request('/api/v1/auth/verify-email', {
+export async function verifyEmailToken(token: string): Promise<{ success: boolean; message: string; user?: User; session_token?: string }> {
+  const res = await request<{ success: boolean; message: string; user?: User; session_token?: string }>('/api/v1/auth/verify-email', {
     method: 'POST',
     body: JSON.stringify({ token }),
   });
+  if (res?.user) {
+    persistAuthSession(res.user, res.session_token);
+  }
+  return res;
 }
 
-export async function instantVerifyEmail(payload: { email?: string; token?: string }): Promise<{ success: boolean; message: string; user?: User; portal?: string }> {
-  const res = await request<{ success: boolean; message: string; user?: User; portal?: string }>('/api/v1/auth/instant-verify', {
+export async function instantVerifyEmail(payload: { email?: string; token?: string }): Promise<{ success: boolean; message: string; user?: User; session_token?: string; portal?: string }> {
+  const res = await request<{ success: boolean; message: string; user?: User; session_token?: string; portal?: string }>('/api/v1/auth/instant-verify', {
     method: 'POST',
     body: JSON.stringify(payload),
   });
   if (res?.user) {
-    localStorage.setItem('spaceloop_user', JSON.stringify(res.user));
+    persistAuthSession(res.user, res.session_token);
   }
   return res;
 }
