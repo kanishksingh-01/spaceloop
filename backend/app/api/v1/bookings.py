@@ -3,12 +3,16 @@ SpaceLoop Bookings REST Blueprint
 Handles reservations, precheck quotes, double-booking concurrency validation,
 geofenced in-room check-in handshakes, AI micro-lease generation, and check-out escrow settlement.
 """
+import io
 import os
 import base64
+import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
 from flask import Blueprint, request, jsonify, current_app
 from flask_login import login_required, current_user
+from PIL import Image
+from config import Config
 from models import db, Booking, Space, User, AuditLog, Notification, AccessLog, EscrowTransaction
 from backend.modules.auth import authorize, Permission, ForbiddenError
 from backend.core.geo import haversine_distance
@@ -161,8 +165,9 @@ def precheck_booking():
             }
         }), 409
 
+    fee_rate = float(getattr(Config, "PLATFORM_FEE_RATE", 0.05))
     subtotal = round(float(hours) * space.price_hourly, 2)
-    platform_fee = round(subtotal * 0.05, 2)
+    platform_fee = round(subtotal * fee_rate, 2)
     escrow_deposit = 100.0
     total_payable = round(subtotal + platform_fee + escrow_deposit, 2)
 
@@ -302,8 +307,9 @@ def create_booking():
             }
         }), 409
 
+    fee_rate = float(getattr(Config, "PLATFORM_FEE_RATE", 0.05))
     subtotal = round(float(hours) * space.price_hourly, 2)
-    platform_fee = round(subtotal * 0.05, 2)
+    platform_fee = round(subtotal * fee_rate, 2)
     escrow_deposit = 100.0
     total_price = round(subtotal + platform_fee + escrow_deposit, 2)
 
@@ -335,7 +341,7 @@ def create_booking():
             "recommended_action": assessment.recommended_action
         }), 403
 
-    arrival_pin = str(1000 + (space.id * 7 + int(now.timestamp()) % 8999))[:4]
+    arrival_pin = f"{secrets.randbelow(9000) + 1000}"
 
     initial_status = "pending" if (data.get("requires_host_approval") or data.get("status") == "pending") else "confirmed"
     initial_session = "pending" if initial_status == "pending" else "confirmed"
@@ -348,6 +354,8 @@ def create_booking():
         hours_booked=float(hours),
         attendees_count=attendees_count,
         escrow_deposit_amount=escrow_deposit,
+        platform_fee_amount=platform_fee,
+        net_payout_amount=subtotal,
         total_price=total_price,
         status=initial_status,
         intended_purpose=purpose,
@@ -360,6 +368,7 @@ def create_booking():
     )
 
     db.session.add(new_booking)
+    db.session.flush()  # Populate new_booking.id before building dependent records
     lease_agreement = generate_micro_lease(space.to_dict(), new_booking.to_dict())
     new_booking.micro_lease_agreement = lease_agreement
 
@@ -670,14 +679,24 @@ def upload_booking_inspection_photo(booking_id):
     if not file or file.filename == "":
         return jsonify({"success": False, "error": "No file selected."}), 400
 
-    photo_type = request.form.get("type", "entry")  # 'entry' or 'exit'
+    photo_type = (request.form.get("type", "entry") or "entry").strip().lower()
+    if photo_type not in ("entry", "exit"):
+        return jsonify({"success": False, "error": "Invalid photo type. Must be 'entry' or 'exit'."}), 400
+
     ext = file.filename.rsplit(".", 1)[1].lower() if "." in file.filename else "jpg"
-    if ext not in ["jpg", "jpeg", "png", "webp"]:
+    if ext not in ("jpg", "jpeg", "png", "webp"):
         return jsonify({"success": False, "error": "Unsupported file format. Please upload JPG, PNG, or WEBP."}), 400
 
     file_bytes = file.read()
-    if len(file_bytes) > 10 * 1024 * 1024:
-        return jsonify({"success": False, "error": "Image file exceeds 10MB limit."}), 400
+    max_bytes = int(current_app.config.get("MAX_CONTENT_LENGTH", 5 * 1024 * 1024))
+    if len(file_bytes) > max_bytes:
+        return jsonify({"success": False, "error": "Image file exceeds maximum upload size limit."}), 400
+
+    try:
+        with Image.open(io.BytesIO(file_bytes)) as img:
+            img.verify()
+    except Exception:
+        return jsonify({"success": False, "error": "Uploaded file is not a valid image."}), 400
 
     file.seek(0)
     base_dir = current_app.static_folder or os.path.join(current_app.root_path, "static")
@@ -825,9 +844,14 @@ def api_booking_checkout(booking_id):
         current_app.logger.warning(f"[TRUST_SAFETY_EVAL_ERROR] {ts_err}")
 
     booking.settled_at = now
-    total_price = booking.total_price or 0.0
-    booking.net_payout_amount = round(total_price * 0.95, 2)
-    booking.platform_fee_amount = round(total_price * 0.05, 2)
+    total_price = float(booking.total_price or 0.0)
+    escrow_deposit = float(booking.escrow_deposit_amount or 100.0)
+    fee_rate = float(getattr(Config, "PLATFORM_FEE_RATE", 0.05))
+    # Compute host payout and platform fee strictly on the rental subtotal (excluding refundable deposit)
+    space_portion = max(0.0, total_price - escrow_deposit)
+    rental_subtotal = round(space_portion / (1.0 + fee_rate), 2)
+    booking.platform_fee_amount = round(space_portion - rental_subtotal, 2)
+    booking.net_payout_amount = rental_subtotal
 
     owner_id = space.owner_id if space else None
     if booking.escrow_status == "released":
@@ -971,12 +995,13 @@ def api_cancel_booking(booking_id):
     total_price = float(booking.total_price or 0.0)
     escrow_deposit = float(booking.escrow_deposit_amount or 100.0)
 
-    # Determine platform fee (default 5% of space subtotal)
+    # Determine platform fee from canonical rate (excluding refundable deposit)
     if booking.platform_fee_amount and booking.platform_fee_amount > 0:
         platform_fee = float(booking.platform_fee_amount)
     else:
+        fee_rate = float(getattr(Config, "PLATFORM_FEE_RATE", 0.05))
         space_portion = max(0.0, total_price - escrow_deposit)
-        subtotal = round(space_portion / 1.05, 2)
+        subtotal = round(space_portion / (1.0 + fee_rate), 2)
         platform_fee = round(space_portion - subtotal, 2)
 
     # Full amount refunded except platform fee

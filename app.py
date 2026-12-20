@@ -458,8 +458,11 @@ def create_app():
         return redirect(url_for("dashboard_page"))
 
     @app.route("/space/<int:space_id>/printable-qr", endpoint="printable_qr")
+    @login_required
     def printable_qr(space_id):
         space = Space.query.get_or_404(space_id)
+        if space.owner_id != current_user.id and not getattr(current_user, "is_admin", False):
+            return jsonify({"success": False, "error": "Unauthorized: Only the space owner or an administrator may access the printable QR pass."}), 403
         return render_template("printable_qr.html", space=space.to_dict())
 
     @app.route("/space/<int:space_id>/toggle-status", methods=["POST"], endpoint="toggle_space_status")
@@ -507,15 +510,6 @@ def create_app():
         spaces = Space.query.filter_by(is_active=True).all()
         return render_template("inquiries.html", inquiries=inquiries, spaces=spaces, user=current_user.to_dict())
 
-
-    @app.route("/api/dev/toggle-ai-simulation", methods=["POST", "GET"], endpoint="toggle_ai_simulation")
-    def toggle_ai_simulation():
-        from space_ai import set_simulate_ai_failure
-        current_val = session.get("simulate_ai_failure", False)
-        new_val = not current_val
-        session["simulate_ai_failure"] = new_val
-        set_simulate_ai_failure(new_val)
-        return redirect(request.referrer or url_for("index"))
 
     # =========================================================================
     # AUTHENTICATION ROUTES

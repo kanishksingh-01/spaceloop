@@ -4,6 +4,7 @@ Handles platform telemetry, health checks, dashboard metrics, LoopBot chat,
 India Stack KYC verification, and dynamic yield estimation.
 """
 import logging
+import os
 from datetime import datetime, timedelta
 from flask import Blueprint, request, jsonify, session, redirect, url_for
 from flask_login import login_required, current_user
@@ -11,6 +12,7 @@ from models import db, Booking, Space, SpaceInquiry, User, AuditLog, Notificatio
 
 logger = logging.getLogger(__name__)
 from backend.modules.auth import set_active_context
+from backend.modules.auth.decorators import admin_required
 from space_ai import (
     concierge_chat,
     calculate_earnings_estimate,
@@ -464,12 +466,12 @@ def update_host_settings():
 @api_v1_system.route("/api/host/seed-sample-space", methods=["POST"])
 @login_required
 def seed_sample_host_space():
-    """Instantly provisions a high-quality sample listing for the authenticated host."""
-    if not current_user.is_host:
-        current_user.role = "host"
-        current_user.is_host_verified = True
-        db.session.commit()
-        set_active_context(current_user, "host")
+    """Instantly provisions a high-quality sample listing for an already-authorized host."""
+    if not (getattr(current_user, "is_host", False) or getattr(current_user, "is_admin", False)):
+        return jsonify({
+            "success": False,
+            "error": "Host authorization required. Please complete Host KYC onboarding first."
+        }), 403
 
     sample_space = Space(
         owner_id=current_user.id,
@@ -717,7 +719,17 @@ def api_system_status():
 
 
 @api_v1_system.route("/api/dev/toggle-ai-simulation", methods=["POST", "GET"])
+@login_required
+@admin_required
 def toggle_ai_simulation():
+    is_prod = (
+        os.environ.get("FLASK_ENV") == "production" or
+        os.environ.get("ENV") == "production" or
+        bool(os.environ.get("RENDER")) or
+        bool(os.environ.get("VERCEL"))
+    )
+    if is_prod:
+        return jsonify({"success": False, "error": "AI simulation toggle is disabled in production."}), 403
     current_val = session.get("simulate_ai_failure", False)
     new_val = not current_val
     session["simulate_ai_failure"] = new_val
