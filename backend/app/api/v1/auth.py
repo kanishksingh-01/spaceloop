@@ -1,14 +1,17 @@
+import os
 import re
 import secrets
 from datetime import datetime
 from flask import Blueprint, request, jsonify, redirect
 from flask_login import current_user, login_user, logout_user, login_required
-from models import db, User, MFARecoveryCode
+from models import db, User, MFARecoveryCode, EmailVerificationToken
 from config import Config
 from backend.app.extensions import limiter
 from backend.modules.auth.service import AuthService
 from backend.modules.auth.session import set_active_context, generate_session_token
 from backend.modules.auth.audit import record_audit
+from backend.modules.auth.decorators import admin_required
+from backend.modules.auth.tokens import hash_token
 from backend.modules.auth.email_service import EmailService
 from backend.modules.auth.email_validation import validate_email_address
 from backend.modules.auth.mfa import (
@@ -578,6 +581,15 @@ def api_student_sso_login():
     college_name = sanitize_string(data.get("college_name", ""), max_length=150)
     student_id = sanitize_string(data.get("student_id", ""), max_length=50)
 
+    # Reject unverified/invalid SSO assertions if supplied (no external IdP configured)
+    sso_assertion = data.get("sso_assertion") or data.get("id_token") or data.get("assertion")
+    if sso_assertion is not None:
+        record_audit("AUTH_STUDENT_SSO_INVALID_ASSERTION", details={"college_email": college_email})
+        return jsonify({
+            "success": False,
+            "error": "Invalid credentials or academic SSO verification failed."
+        }), 401
+
     acad_res = verify_academic_credentials(college_email, student_id, college_name)
     if not acad_res.get("success"):
         return jsonify({"success": False, "error": acad_res.get("error")}), 400
@@ -617,6 +629,14 @@ def api_student_sso_login():
         db.session.add(user)
         db.session.commit()
     else:
+        # Prevent account takeover: existing account requires matching account password
+        provided_password = data.get("password", "")
+        if not user.is_active or not provided_password or not user.check_password(provided_password):
+            record_audit("AUTH_STUDENT_SSO_REJECTED", user_id=user.id, details={"email": college_email})
+            return jsonify({
+                "success": False,
+                "error": "Invalid credentials or academic SSO verification failed."
+            }), 401
         user.is_student_verified = True
         user.college_name = acad_res["college_name"]
         db.session.commit()
@@ -931,28 +951,65 @@ def api_resend_verification():
 
 
 @api_v1_auth.route("/instant-verify", methods=["POST"])
+@limiter.limit("10 per minute")
 def api_instant_verify():
     """
-    Direct instant email verification for team members and hackathon testing
-    when third-party email delivery (e.g. Resend) is restricted to sandbox accounts.
+    Token-verified instant email confirmation.
+    Disabled in production (returns 403). Never verifies or authenticates by bare email.
     """
+    is_prod = (
+        os.environ.get("FLASK_ENV") == "production" or
+        os.environ.get("ENV") == "production" or
+        bool(os.environ.get("RENDER")) or
+        bool(os.environ.get("VERCEL"))
+    )
+    if is_prod:
+        return jsonify({
+            "success": False,
+            "error": "Instant verification is disabled in production."
+        }), 403
+
     data = request.get_json(silent=True) or request.form or {}
     email = sanitize_string(data.get("email", ""), max_length=120).lower().strip()
     token = sanitize_string(data.get("token", ""), max_length=120).strip()
 
-    target_user = None
-    if token:
-        success, msg, user = AuthService.verify_email_token(token)
-        if success and user:
-            target_user = user
-    if not target_user and email:
-        target_user = User.query.filter(db.func.lower(User.email) == email).first()
-        if target_user:
-            target_user.is_email_verified = True
-            db.session.commit()
+    if not token:
+        return jsonify({
+            "success": False,
+            "error": "A valid verification token is required."
+        }), 400
 
-    if not target_user:
-        return jsonify({"success": False, "error": "Account not found or invalid verification token."}), 404
+    # Look up unused token first so email mismatch does not consume another user's token
+    token_hash = hash_token(token)
+    token_entry = EmailVerificationToken.query.filter_by(token_hash=token_hash, used=False).first()
+    if not token_entry or not token_entry.is_valid():
+        return jsonify({
+            "success": False,
+            "error": "Invalid, expired, or already used verification token."
+        }), 400
+
+    token_user = User.query.get(token_entry.user_id)
+    if not token_user or not token_user.is_active:
+        return jsonify({
+            "success": False,
+            "error": "Invalid, expired, or already used verification token."
+        }), 400
+
+    if email:
+        expected_email = (token_entry.pending_email or token_user.email or "").strip().lower()
+        if email != expected_email:
+            record_audit("AUTH_INSTANT_VERIFY_EMAIL_MISMATCH", user_id=token_user.id)
+            return jsonify({
+                "success": False,
+                "error": "Verification token does not match the specified email address."
+            }), 403
+
+    success, msg, target_user = AuthService.verify_email_token(token)
+    if not success or not target_user:
+        return jsonify({
+            "success": False,
+            "error": "Invalid, expired, or already used verification token."
+        }), 400
 
     portal = "host" if target_user.is_host and not target_user.is_seeker else "seeker"
     login_user(target_user)
@@ -968,22 +1025,28 @@ def api_instant_verify():
 
 
 @api_v1_auth.route("/test-email", methods=["POST"])
+@login_required
+@admin_required
 @limiter.limit("10 per minute")
 def api_test_email():
     """
-    Test transactional email configuration (SMTP / Resend).
-    Usage: POST /api/v1/auth/test-email {"to_email": "teammate@example.com"}
+    Administrator-only endpoint to test transactional email configuration.
     """
     data = request.get_json(silent=True) or request.form or {}
-    to_email = sanitize_string(data.get("email") or data.get("to_email", ""), max_length=120).lower().strip()
+    raw_to_email = data.get("email") or data.get("to_email", "")
+    to_email = sanitize_string(raw_to_email, max_length=120).lower().strip()
     if not to_email:
-        return jsonify({"success": False, "error": "Email address is required (e.g. {'to_email': 'user@example.com'})"}), 400
+        return jsonify({"success": False, "error": "Recipient email address is required."}), 400
+
+    is_valid, normalized_email, err_msg = validate_email_address(to_email, check_disposable=False)
+    if not is_valid:
+        return jsonify({"success": False, "error": err_msg or "Invalid recipient email address."}), 400
 
     adapter = EmailService.get_adapter()
     adapter_name = adapter.__class__.__name__
 
     success, msg_id, err = adapter.send_email(
-        to_email=to_email,
+        to_email=normalized_email,
         subject="SpaceLoop — Test Notification",
         html_body="""
         <div style="font-family: sans-serif; padding: 20px; color: #0B2545;">
@@ -995,16 +1058,18 @@ def api_test_email():
         text_body="SpaceLoop Email Dispatch Active\n\nThis is a test notification confirming that transactional email delivery is functioning properly."
     )
     if success:
+        record_audit("ADMIN_TEST_EMAIL_SENT", user_id=current_user.id, details={"adapter": adapter_name})
         return jsonify({
             "success": True,
-            "message": f"Test email sent successfully to {to_email}",
+            "message": f"Test email sent successfully to {normalized_email}",
             "adapter": adapter_name,
             "message_id": msg_id
         }), 200
     else:
+        record_audit("ADMIN_TEST_EMAIL_FAILED", user_id=current_user.id, details={"adapter": adapter_name})
         return jsonify({
             "success": False,
-            "error": err or "Failed to send email",
+            "error": "Email provider failed to send test message. Check server configuration logs.",
             "adapter": adapter_name
         }), 500
 

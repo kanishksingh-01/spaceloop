@@ -4,12 +4,29 @@ Provides zero-overhead in-process routing for /fraud endpoints on the primary Fl
 Delegates directly to the unified FraudService pipeline.
 """
 from datetime import datetime
+from functools import wraps
 from flask import Blueprint, request, jsonify
+from flask_login import current_user
 from models import db
+from backend.modules.auth.permissions import Permission, authorize, UnauthorizedError, ForbiddenError
 from fraud_engine.schemas import FraudEventInput, ScoreRequest, FraudEventType
 from fraud_engine.service import FraudService
 
 api_fraud_flask = Blueprint("api_fraud_flask", __name__, url_prefix="/fraud")
+
+
+def _fraud_admin_required(fn):
+    """Require authenticated administrator using SpaceLoop's canonical RBAC engine, always returning JSON 401/403."""
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        try:
+            authorize(current_user, Permission.ADMIN_ACCESS)
+        except UnauthorizedError as e:
+            return jsonify({"error": str(e), "authenticated": False}), 401
+        except ForbiddenError as e:
+            return jsonify({"error": str(e)}), 403
+        return fn(*args, **kwargs)
+    return wrapper
 
 
 @api_fraud_flask.route("/health", methods=["GET"])
@@ -24,6 +41,7 @@ def flask_fraud_health():
 
 
 @api_fraud_flask.route("/events", methods=["POST"])
+@_fraud_admin_required
 def flask_ingest_event():
     data = request.get_json(silent=True) or {}
     try:
@@ -35,6 +53,7 @@ def flask_ingest_event():
 
 
 @api_fraud_flask.route("/score", methods=["POST"])
+@_fraud_admin_required
 def flask_score_event():
     data = request.get_json(silent=True) or {}
     try:
@@ -46,6 +65,7 @@ def flask_score_event():
 
 
 @api_fraud_flask.route("/alerts", methods=["GET"])
+@_fraud_admin_required
 def flask_list_alerts():
     status = request.args.get("status")
     severity = request.args.get("severity")
@@ -55,6 +75,7 @@ def flask_list_alerts():
 
 
 @api_fraud_flask.route("/alerts/<alert_id>", methods=["GET"])
+@_fraud_admin_required
 def flask_get_alert_detail(alert_id):
     alert = FraudService.get_alert_by_id(db.session, alert_id)
     if not alert:
