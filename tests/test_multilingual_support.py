@@ -169,13 +169,12 @@ class TestMultilingualSupport(unittest.TestCase):
             self.assertTrue(os.path.exists(file_path), f"Missing locale file: {file_path}")
             with open(file_path, "r", encoding="utf-8") as f:
                 content = f.read()
-                # Verify key sections are present
-                self.assertIn("common:", content)
-                self.assertIn("nav:", content)
-                self.assertIn("hero:", content)
-                self.assertIn("explore:", content)
-                self.assertIn("loopbot:", content)
-                self.assertIn("footer:", content)
+                # Verify key sections are present (supports both unquoted TS and JSON-quoted keys)
+                for key in ("common", "nav", "hero", "explore", "loopbot", "footer"):
+                    self.assertTrue(
+                        f'"{key}":' in content or f"{key}:" in content,
+                        f"Missing section '{key}' in {file_path}"
+                    )
 
 
 if __name__ == "__main__":

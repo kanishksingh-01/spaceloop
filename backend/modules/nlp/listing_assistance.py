@@ -821,18 +821,32 @@ class ListingAssistanceService:
             "wi-fi": "वाय-फाय", "wifi": "वाय-फाय", "air conditioning": "वातानुकूलन (AC)", "ac": "एसी",
             "parking": "पार्किंग", "desk": "डेस्क", "office": "कार्यालय", "studio": "स्टुडिओ"
         }
+        # City names are localized only in display titles; descriptions preserve verbatim addresses.
+        CITY_MAP_HI = {
+            "pune": "पुणे", "mumbai": "मुंबई", "delhi": "दिल्ली", "bengaluru": "बेंगलुरु",
+            "bangalore": "बेंगलुरु", "dehradun": "देहरादून", "hyderabad": "हैदराबाद"
+        }
+        CITY_MAP_MR = {
+            "pune": "पुणे", "mumbai": "मुंबई", "delhi": "दिल्ली", "bengaluru": "बेंगळुरू",
+            "bangalore": "बेंगळुरू", "dehradun": "डेहराडून", "hyderabad": "हैदराबाद"
+        }
 
         word_map = WORD_MAP_HI if target_language in ("hi", "hi-Latn", "gar", "gbm", "kfy", "jns") else (WORD_MAP_MR if target_language in ("mr", "mr-Latn") else {})
+        city_map = CITY_MAP_HI if target_language in ("hi", "hi-Latn", "gar", "gbm", "kfy", "jns") else (CITY_MAP_MR if target_language in ("mr", "mr-Latn") else {})
 
-        def _translate_phrase(text_val: str) -> str:
+        def _translate_phrase(text_val: str, include_cities: bool = False) -> str:
             res = text_val
             for eng, ind in word_map.items():
                 pattern = re.compile(rf'\b{re.escape(eng)}\b', re.IGNORECASE)
                 res = pattern.sub(ind, res)
+            if include_cities:
+                for eng, ind in city_map.items():
+                    pattern = re.compile(rf'\b{re.escape(eng)}\b', re.IGNORECASE)
+                    res = pattern.sub(ind, res)
             return res
 
         if target_language in ("hi", "hi-Latn", "gar", "gbm", "kfy", "jns"):
-            translated_title = _translate_phrase(title)
+            translated_title = _translate_phrase(title, include_cities=True)
             if "सत्यापित" not in translated_title:
                 translated_title = f"{translated_title} (सत्यापित स्पेस)"
             translated_desc = (
@@ -841,7 +855,7 @@ class ListingAssistanceService:
             )
             translated_amenities = [_translate_phrase(a) for a in amenities]
         elif target_language in ("mr", "mr-Latn"):
-            translated_title = _translate_phrase(title)
+            translated_title = _translate_phrase(title, include_cities=True)
             if "सत्यापित" not in translated_title:
                 translated_title = f"{translated_title} (सत्यापित जागा)"
             translated_desc = (

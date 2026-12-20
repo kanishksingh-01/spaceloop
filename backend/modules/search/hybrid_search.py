@@ -302,12 +302,18 @@ def hybrid_search_spaces(
             if radius_km is not None and dist_km > radius_km:
                 continue  # Excluded by hard radius constraint
 
-        # Hard Filter: Mandatory Amenities
+        # Hard Filter: Mandatory Amenities (with deterministic internet/Wi-Fi synonyms)
         if effective_amenities:
             space_amenities_lower = [a.lower() for a in (s.amenities or [])]
+            _wifi_synonyms = ("wi-fi", "wifi", "fiber", "broadband", "internet", "lan")
             missing_mandatory = False
             for req_amenity in effective_amenities:
-                if not any(req_amenity.lower() in sa for sa in space_amenities_lower):
+                req_lower = req_amenity.lower()
+                if req_lower in ("wi-fi", "wifi", "high-speed wi-fi", "fast wifi"):
+                    matched = any(any(syn in sa for syn in _wifi_synonyms) for sa in space_amenities_lower)
+                else:
+                    matched = any(req_lower in sa for sa in space_amenities_lower)
+                if not matched:
                     missing_mandatory = True
                     break
             if missing_mandatory:

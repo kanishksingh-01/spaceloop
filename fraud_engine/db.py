@@ -2,11 +2,22 @@
 SpaceLoop Fraud Engine Database Session & Repository Layer
 Reuses existing database models (User, Space, Booking, FraudEventRecord, FraudAlertRecord).
 """
+import logging
+import os
 from typing import Generator
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, Session
 from config import Config
 from models import db, User, Space, Booking, DeviceSession, FraudEventRecord, FraudAlertRecord
+
+logger = logging.getLogger("spaceloop.fraud.db")
+
+_is_production = (
+    os.environ.get("FLASK_ENV") == "production"
+    or os.environ.get("ENV") == "production"
+    or bool(os.environ.get("RENDER"))
+    or bool(os.environ.get("VERCEL"))
+)
 
 # Configure SQLAlchemy engine using the project's canonical DB URI
 try:
@@ -14,12 +25,16 @@ try:
         Config.SQLALCHEMY_DATABASE_URI,
         connect_args={"check_same_thread": False} if "sqlite" in Config.SQLALCHEMY_DATABASE_URI else {}
     )
-except Exception:
-    # If the configured URI failed (e.g. driver mismatch), try fallback drivers or local SQLite
+except Exception as primary_exc:
     _fallback_uri = Config.SQLALCHEMY_DATABASE_URI
     if "postgresql" in _fallback_uri and "+psycopg2" not in _fallback_uri:
         _fallback_uri = _fallback_uri.replace("postgresql://", "postgresql+psycopg2://", 1)
+        logger.warning("Primary fraud DB engine failed (%s); retrying with psycopg2 driver.", type(primary_exc).__name__)
+    elif _is_production:
+        logger.error("Fraud DB engine initialization failed in production: %s", primary_exc)
+        raise
     else:
+        logger.warning("Primary fraud DB engine failed (%s); falling back to local SQLite in non-production.", type(primary_exc).__name__)
         _fallback_uri = "sqlite:///app.db"
     engine = create_engine(
         _fallback_uri,
@@ -57,8 +72,8 @@ def ensure_fraud_tables():
                     col_type = "JSON" if "postgres" in str(engine.url).lower() else "TEXT"
                     conn.execute(text(f"ALTER TABLE spaces ADD COLUMN embedding_json {col_type}"))
                     conn.commit()
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.warning("ensure_fraud_tables encountered an error: %s", exc)
 
 
 # Ensure tables are present on module load

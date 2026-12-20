@@ -35,9 +35,13 @@ logger = logging.getLogger("spaceloop.email")
 
 class EmailService:
     _adapter: BaseEmailAdapter = None
+    _adapter_override: bool = False
 
     @classmethod
     def get_adapter(cls) -> BaseEmailAdapter:
+        if cls._adapter_override and cls._adapter is not None:
+            return cls._adapter
+
         provider = (os.environ.get("EMAIL_PROVIDER") or getattr(Config, "EMAIL_PROVIDER", "")).strip().lower()
         brevo_key = (os.environ.get("BREVO_API_KEY") or getattr(Config, "BREVO_API_KEY", "")).strip()
         resend_key = (os.environ.get("RESEND_API_KEY") or getattr(Config, "RESEND_API_KEY", "")).strip()
@@ -85,8 +89,9 @@ class EmailService:
 
     @classmethod
     def set_adapter(cls, adapter: BaseEmailAdapter):
-        """Allows test suites to inject mock adapters."""
+        """Allows test suites to inject mock adapters (pass None to clear override)."""
         cls._adapter = adapter
+        cls._adapter_override = adapter is not None
 
     @classmethod
     def send_email(

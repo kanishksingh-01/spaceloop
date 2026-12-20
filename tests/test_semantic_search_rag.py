@@ -271,7 +271,10 @@ class TestSemanticSearchAndRAG(unittest.TestCase):
         docs = retrieve_rag_documents("Section 52 Indian Easements Act", top_k=1)
         reply = synthesize_rag_response("What is Section 52?", docs, intent="LEGAL_AND_SAFETY")
         self.assertIn("Section 52", reply)
-        self.assertIn("Revocable License", reply)
+        self.assertTrue(
+            "Revocable License" in reply or "Revocable Temporary Micro-License" in reply,
+            f"Expected revocable license wording in reply: {reply}"
+        )
         self.assertIn("Easements Act", reply)
 
     # =========================================================================

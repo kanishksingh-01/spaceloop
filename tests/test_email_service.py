@@ -105,6 +105,7 @@ class TestSpaceLoopEmailSystem(unittest.TestCase):
         db.session.commit()
 
     def tearDown(self):
+        EmailService.set_adapter(None)
         db.session.remove()
         db.drop_all()
         self.app_context.pop()

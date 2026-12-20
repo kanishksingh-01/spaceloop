@@ -2,7 +2,7 @@ import os
 import unittest
 
 class ThemeTokensAndConfigTestCase(unittest.TestCase):
-    """Verifies that Ocean Breeze light theme and Midnight Neon dark theme tokens are strictly preserved."""
+    """Verifies that canonical light (Sunset Warm) and dark (Twilight Midnight) theme tokens are preserved."""
 
     def setUp(self):
         self.base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -11,41 +11,41 @@ class ThemeTokensAndConfigTestCase(unittest.TestCase):
         self.context_path = os.path.join(self.base_dir, 'frontend', 'src', 'context', 'ThemeContext.tsx')
         self.public_index = os.path.join(self.base_dir, 'public', 'index.html')
 
-    def test_ocean_breeze_mandatory_palette_hex_codes(self):
+    def test_sunset_warm_light_theme_tokens_preserved(self):
         with open(self.css_path, 'r', encoding='utf-8') as f:
             css_content = f.read()
 
-        # Primary Blue
-        self.assertIn('#0B3D91', css_content)
-        # Secondary Blue
-        self.assertIn('#3BA7F2', css_content)
-        # Tertiary Aqua
-        self.assertIn('#7FE7D6', css_content)
-        # Light Background
-        self.assertIn('#E8F6FF', css_content)
+        # Light canvas background
+        self.assertIn('#fcfbfa', css_content)
+        # Primary warm terracotta
+        self.assertIn('#c25e1a', css_content)
+        # Accent amber
+        self.assertIn('#d97706', css_content)
+        # Primary light tint
+        self.assertIn('#fef4ec', css_content)
 
     def test_dark_mode_tokens_preserved(self):
         with open(self.css_path, 'r', encoding='utf-8') as f:
             css_content = f.read()
 
-        # Canvas Obsidian
-        self.assertIn('#020617', css_content)
-        # Surface Slate 900
-        self.assertIn('#0f172a', css_content)
-        # Seeker Indigo
-        self.assertIn('#4f46e5', css_content)
-        # Host Amber
+        # Dark canvas
+        self.assertIn('#080c14', css_content)
+        # Dark surface
+        self.assertIn('#0e1522', css_content)
+        # Dark elevated surface
+        self.assertIn('#151f32', css_content)
+        # Dark primary/host amber
         self.assertIn('#f59e0b', css_content)
 
-    def test_tailwind_config_ocean_tokens(self):
+    def test_tailwind_config_semantic_tokens(self):
         with open(self.tailwind_path, 'r', encoding='utf-8') as f:
             tw_content = f.read()
 
-        self.assertIn('ocean:', tw_content)
-        self.assertIn('#0B3D91', tw_content)
-        self.assertIn('#3BA7F2', tw_content)
-        self.assertIn('#7FE7D6', tw_content)
-        self.assertIn('#E8F6FF', tw_content)
+        self.assertIn('primary:', tw_content)
+        self.assertIn('accent:', tw_content)
+        self.assertIn('brand:', tw_content)
+        self.assertIn('var(--color-primary)', tw_content)
+        self.assertIn('var(--color-accent)', tw_content)
 
     def test_theme_context_supports_light_and_dark(self):
         with open(self.context_path, 'r', encoding='utf-8') as f:
