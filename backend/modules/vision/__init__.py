@@ -14,6 +14,11 @@ try:
         PairSample,
         load_paired_dataset,
     )
+    from .inference import (
+        DEFAULT_MODEL_PATH,
+        load_room_condition_model,
+        predict_room_condition,
+    )
 except ImportError:
     FEATURE_NAMES = []
     SUPPORTED_LABELS = []
@@ -22,6 +27,9 @@ except ImportError:
     PairSample = None
     extract_pair_features = None
     load_paired_dataset = None
+    DEFAULT_MODEL_PATH = ""
+    load_room_condition_model = None
+    predict_room_condition = None
 
 __all__ = [
     "extract_pair_features",
@@ -31,4 +39,7 @@ __all__ = [
     "ID_TO_LABEL",
     "PairSample",
     "load_paired_dataset",
+    "DEFAULT_MODEL_PATH",
+    "load_room_condition_model",
+    "predict_room_condition",
 ]

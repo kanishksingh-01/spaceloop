@@ -1686,6 +1686,16 @@ condition_match_score, furniture_unchanged, no_waste_detected, lights_off, fan_o
             "inspected_at": now_iso
         }
 
+    # 4b. Optional Local Trained Vision Model (only runs if a real artifact exists in artifacts/)
+    if entry_pil and exit_pil:
+        try:
+            from backend.modules.vision.inference import predict_room_condition
+            ml_result = predict_room_condition(entry_pil, exit_pil, now_iso=now_iso)
+            if ml_result is not None:
+                return ml_result
+        except Exception:
+            pass
+
     # 5. Deterministic Local Computer Vision Fallback (Rule 5 & Rule 8)
     if entry_pil and exit_pil:
         try:
