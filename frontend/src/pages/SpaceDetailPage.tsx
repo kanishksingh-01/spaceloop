@@ -338,7 +338,7 @@ export const SpaceDetailPage: React.FC<SpaceDetailPageProps> = ({ currentUser: p
                     {space.category}
                   </Text>
                 </View>
-                <Text className="text-xs text-slate-400">📍 {space.location}, {space.city}</Text>
+                <Text className="text-xs text-slate-400">📍 {space.location || space.city}</Text>
               </View>
 
               <Text className="text-2xl sm:text-3xl font-black text-white mb-3">
