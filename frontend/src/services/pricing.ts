@@ -59,6 +59,19 @@ export function calculateRentalPricing(hourlyRate: number, requestedHours: numbe
   };
 }
 
+export function breakdownFromTotalPrice(
+  totalPrice: number | string | null | undefined,
+  depositHeld: number | string | null | undefined = UPI_ESCROW_DEPOSIT
+) {
+  const total = Math.max(0, Number(totalPrice) || 0);
+  const deposit = Math.max(0, depositHeld === null || depositHeld === undefined ? UPI_ESCROW_DEPOSIT : Number(depositHeld) || 0);
+  const spacePortion = Math.max(0, total - deposit);
+  const rentalSubtotal = Math.round((spacePortion / (1 + PLATFORM_FEE_PERCENT)) * 100) / 100;
+  const platformFee = Math.round((spacePortion - rentalSubtotal) * 100) / 100;
+  const estimatedRefund = Math.max(0, Math.round((total - platformFee) * 100) / 100);
+  return { total, deposit, rentalSubtotal, platformFee, netPayout: rentalSubtotal, estimatedRefund };
+}
+
 export function safeParseDate(input: Date | string | number | null | undefined): Date | null {
   if (!input) return null;
   if (input instanceof Date) return isNaN(input.getTime()) ? null : input;

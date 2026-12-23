@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Booking } from '../../../types';
 import { getHostBookings, disputeBooking } from '../../../services/host';
+import { breakdownFromTotalPrice } from '../../../services/pricing';
 import {
   HostPageHeader,
   HostCard,
@@ -232,8 +233,7 @@ export const ConditionEscrowView: React.FC = () => {
               </thead>
               <tbody className="divide-y divide-slate-800/80">
                 {bookings.map(b => {
-                  const subtotal = Number(b.total_price || 0);
-                  const net = Math.round(subtotal * 0.95);
+                  const net = breakdownFromTotalPrice(b.total_price, b.deposit_held ?? b.escrow_deposit_amount).netPayout;
                   const isReleased = b.escrow_released || b.status === 'completed';
 
                   return (

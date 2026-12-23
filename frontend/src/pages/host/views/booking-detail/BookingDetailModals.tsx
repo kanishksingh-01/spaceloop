@@ -1,5 +1,6 @@
 import React from 'react';
 import { Booking } from '../../../../types';
+import { breakdownFromTotalPrice } from '../../../../services/pricing';
 
 interface BookingDetailModalsProps {
   booking: Booking;
@@ -42,12 +43,10 @@ export const BookingDetailModals: React.FC<BookingDetailModalsProps> = ({
   previewPhoto,
   setPreviewPhoto,
 }) => {
-  const depositHeld = Number(booking.deposit_held ?? booking.escrow_deposit_amount ?? 100);
-  const totalPrice = Number(booking.total_price || 0);
-  const spacePortion = Math.max(0, totalPrice - depositHeld);
-  const subtotal = Math.round((spacePortion / 1.05) * 100) / 100;
-  const platformFee = Math.round((spacePortion - subtotal) * 100) / 100;
-  const estimatedRefund = Math.max(0, Math.round((totalPrice - platformFee) * 100) / 100);
+  const { deposit: depositHeld, estimatedRefund } = breakdownFromTotalPrice(
+    booking.total_price,
+    booking.deposit_held ?? booking.escrow_deposit_amount
+  );
 
   return (
     <>

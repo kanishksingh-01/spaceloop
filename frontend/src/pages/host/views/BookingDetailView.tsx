@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { Booking } from '../../../types';
 import { getHostBookingDetail, acceptBooking, rejectBooking, cancelBooking, disputeBooking } from '../../../services/host';
+import { breakdownFromTotalPrice } from '../../../services/pricing';
 import {
   ResourceHeader,
   ContextTabs,
@@ -289,13 +290,11 @@ export const BookingDetailView: React.FC = () => {
   const isActive = booking.status === 'active';
   const isCompleted = booking.status === 'completed';
 
-  // Compute pricing using canonical backend formula (exclude refundable escrow deposit before backing out 5% fee)
-  const depositHeld = Number(booking.deposit_held ?? booking.escrow_deposit_amount ?? 100);
-  const totalPrice = Number(booking.total_price || 0);
-  const spacePortion = Math.max(0, totalPrice - depositHeld);
-  const subtotal = Math.round((spacePortion / 1.05) * 100) / 100;
-  const platformFee = Math.round((spacePortion - subtotal) * 100) / 100;
-  const netEarnings = subtotal;
+  // Compute pricing using canonical shared formula (exclude refundable escrow deposit before backing out 5% fee)
+  const { rentalSubtotal: subtotal, platformFee, netPayout: netEarnings } = breakdownFromTotalPrice(
+    booking.total_price,
+    booking.deposit_held ?? booking.escrow_deposit_amount
+  );
 
   return (
     <div className="flex-1 flex flex-col">

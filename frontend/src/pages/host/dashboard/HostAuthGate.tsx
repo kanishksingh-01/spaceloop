@@ -96,7 +96,7 @@ export const HostAuthGate: React.FC<HostAuthGateProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
           <div className="p-4 rounded-2xl bg-slate-900/40 border border-slate-800 floating-interactive">
-            <div className="text-2xl font-black text-amber-400">88%</div>
+            <div className="text-2xl font-black text-amber-400">95%</div>
             <div className="text-xs font-bold text-slate-200 mt-1">Host Payout Retention</div>
             <div className="text-[11px] text-slate-500 mt-0.5">Lowest platform take-rate in India</div>
           </div>

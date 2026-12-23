@@ -422,13 +422,13 @@ export const HostDashboardPage: React.FC<HostDashboardPageProps> = ({
           </div>
 
           <div className="bg-slate-900/80 border border-slate-800 p-5 rounded-2xl floating-interactive">
-            <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Net Payouts (88%)</div>
+            <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Net Payouts (95%)</div>
             <div className="text-2xl font-black text-emerald-400 mt-1">₹{metrics.net_earnings.toLocaleString()}</div>
             <div className="text-[11px] text-slate-400 mt-1">Direct to {metrics.payout_vpa}</div>
           </div>
 
           <div className="bg-slate-900/80 border border-slate-800 p-5 rounded-2xl floating-interactive">
-            <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">SpaceLoop Fee (12%)</div>
+            <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">SpaceLoop Fee (5%)</div>
             <div className="text-2xl font-black text-indigo-400 mt-1">₹{metrics.platform_fee.toLocaleString()}</div>
             <div className="text-[11px] text-slate-400 mt-1">Includes AI & Escrow cover</div>
           </div>

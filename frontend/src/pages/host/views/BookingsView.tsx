@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Booking, Space } from '../../../types';
 import { getHostBookings, acceptBooking, rejectBooking, cancelBooking, getHostSpaces } from '../../../services/host';
+import { breakdownFromTotalPrice } from '../../../services/pricing';
 import {
   HostPageHeader,
   HostCardSkeleton,
@@ -314,7 +315,7 @@ export const BookingsView: React.FC = () => {
                         ₹{b.total_price}
                       </div>
                       <div className="text-[10px] text-emerald-400 font-semibold font-mono">
-                        Host Payout: ₹{Math.round(b.total_price * 0.95)}
+                        Host Payout: ₹{breakdownFromTotalPrice(b.total_price, b.deposit_held ?? b.escrow_deposit_amount).netPayout}
                       </div>
                     </div>
 
