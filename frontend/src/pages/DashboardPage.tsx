@@ -6,8 +6,11 @@ import { request } from '../services/api';
 import { cancelBooking } from '../services/bookings';
 import { toggleSpaceStatus, getInquiries } from '../services/spaces';
 import { setupMfa, verifyMfaSetup, disableMfa, resendEmailVerification } from '../services/auth';
-import { DashboardBookingSkeleton } from '../components/common/Skeletons';
 import { useI18n } from '../i18n/I18nContext';
+import { DashboardSeekerTab } from './dashboard/DashboardSeekerTab';
+import { DashboardHostTab } from './dashboard/DashboardHostTab';
+import { DashboardSecurityTab } from './dashboard/DashboardSecurityTab';
+import { DashboardMfaModals } from './dashboard/DashboardMfaModals';
 
 interface DashboardPageProps {
   currentUser: User | null;
@@ -554,828 +557,90 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ currentUser }) => 
           </Pressable>
         </View>
 
-            {/* Tab 1: Seeker Bookings */}
+        {/* Tab 1: Seeker Bookings */}
         {activeTab === 'seeker' && (
-          <View className="space-y-4">
-            <View className="flex-row items-center justify-between mb-2">
-              <Text className="text-base font-bold text-white">{t('dashboard.title')}</Text>
-              <Pressable
-                onPress={() => navigate('/')}
-                className="text-xs text-indigo-400 hover:underline"
-              >
-                <Text className="text-xs font-medium text-indigo-400">+ {t('hero.findSpaceBtn')}</Text>
-              </Pressable>
-            </View>
-
-            {cancellationNotice && (
-              <View className="p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl flex-row items-center justify-between mb-2">
-                <View className="flex-1 pr-4">
-                  <Text className="text-sm font-bold text-emerald-400">✅ Booking Cancelled & Refund Initiated</Text>
-                  <Text className="text-xs text-emerald-200/90 mt-0.5">
-                    {cancellationNotice.message}
-                    {cancellationNotice.refund_amount !== undefined && (
-                      <Text className="font-bold text-emerald-300"> Full amount of {formatCurrency(cancellationNotice.refund_amount)} refunded to your source payment method (excluding ₹{((cancellationNotice.refund_amount ? (bookings.find(b => b.id === cancellationNotice.id)?.total_price || 0) - cancellationNotice.refund_amount : 0)).toFixed(2)} platform fee).</Text>
-                    )}
-                  </Text>
-                </View>
-                <Pressable
-                  onPress={() => setCancellationNotice(null)}
-                  className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30"
-                >
-                  <Text className="text-xs font-semibold text-emerald-300">Dismiss</Text>
-                </Pressable>
-              </View>
-            )}
-
-            {cancellationError && (
-              <View className="p-4 bg-rose-500/10 border border-rose-500/30 rounded-2xl flex-row items-center justify-between mb-2">
-                <View className="flex-1 pr-4">
-                  <Text className="text-sm font-bold text-rose-400">⚠️ Cancellation Error</Text>
-                  <Text className="text-xs text-rose-200/90 mt-0.5">{cancellationError}</Text>
-                </View>
-                <Pressable
-                  onPress={() => setCancellationError(null)}
-                  className="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30"
-                >
-                  <Text className="text-xs font-semibold text-rose-300">Dismiss</Text>
-                </Pressable>
-              </View>
-            )}
-
-            {loading ? (
-              <DashboardBookingSkeleton count={2} />
-            ) : bookings.length === 0 ? (
-              <View className="p-8 bg-slate-900 rounded-2xl border border-slate-800 text-center items-center floating-container">
-                <Text className="text-3xl mb-2">🎟️</Text>
-                <Text className="text-sm font-bold text-white mb-1">{t('dashboard.noActiveSessions')}</Text>
-                <Text className="text-xs text-slate-400 mb-4">
-                  {t('dashboard.noUpcomingBookings')}
-                </Text>
-                <Pressable
-                  onPress={() => navigate('/')}
-                  className="px-4 py-2 bg-indigo-600 rounded-xl"
-                >
-                  <Text className="text-xs font-semibold text-white">{t('dashboard.exploreSpacesBtn')}</Text>
-                </Pressable>
-              </View>
-            ) : (
-              bookings.map((b) => (
-                <View
-                  key={b.id}
-                  className="p-5 bg-slate-900 border border-slate-800 rounded-2xl flex-col md:flex-row items-start md:items-center justify-between gap-4 floating-interactive"
-                >
-                  <View className="flex-row items-center gap-4 flex-1">
-                    <Image
-                      source={{
-                        uri:
-                          b.space_photo ||
-                          'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=400&q=80',
-                      }}
-                      className="w-20 h-20 rounded-xl object-cover"
-                    />
-                    <View>
-                      <View className="flex-row items-center gap-2 mb-1">
-                        <Text className="text-base font-bold text-white">{b.space_title}</Text>
-                        <View className={`px-2 py-0.5 rounded border ${
-                          b.status === 'cancelled'
-                            ? 'bg-rose-500/20 border-rose-500/40'
-                            : b.status === 'confirmed' || b.status === 'active'
-                            ? 'bg-emerald-500/20 border-emerald-500/40'
-                            : 'bg-indigo-500/20 border-indigo-500/40'
-                        }`}>
-                          <Text className={`text-[10px] font-bold uppercase ${
-                            b.status === 'cancelled' ? 'text-rose-300' : b.status === 'confirmed' || b.status === 'active' ? 'text-emerald-300' : 'text-indigo-300'
-                          }`}>
-                            {b.status === 'cancelled' ? 'CANCELLED • REFUNDED' : b.status}
-                          </Text>
-                        </View>
-                      </View>
-                      <Text className="text-xs text-slate-400 mb-1">{b.space_address}</Text>
-                      <Text className="text-xs font-semibold text-indigo-300">
-                        {t('spaceDetail.totalAmount')}: {formatCurrency(b.total_price)} ({formatCurrency(b.deposit_held || 100)} {t('spaceDetail.escrowHold')})
-                      </Text>
-                    </View>
-                  </View>
-
-                  <View className="flex-row items-center gap-2 self-stretch md:self-auto justify-end">
-                    {b.status === 'cancelled' ? (
-                      <View className="px-3.5 py-2 bg-slate-800/80 border border-slate-700/60 rounded-xl">
-                        <Text className="text-xs font-medium text-slate-400">↩️ Refund Processed</Text>
-                      </View>
-                    ) : (
-                      <>
-                        <Pressable
-                          onPress={() => navigate(`/session/${b.id}`)}
-                          className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 rounded-xl transition"
-                        >
-                          <Text className="text-xs font-bold text-white">📱 {t('dashboard.openDoorPass')} →</Text>
-                        </Pressable>
-
-                        {b.status !== 'completed' && (
-                          <Pressable
-                            onPress={() => handleCancelBooking(b)}
-                            disabled={cancelingId === b.id}
-                            className="px-3 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl transition"
-                          >
-                            <Text className="text-xs font-medium text-rose-300">
-                              {cancelingId === b.id ? t('common.loading') : t('dashboard.cancelBooking')}
-                            </Text>
-                          </Pressable>
-                        )}
-                      </>
-                    )}
-                  </View>
-                </View>
-              ))
-            )}
-
-            {/* Direct Inquiries Sent to Hosts */}
-            <View className="mt-8 pt-6 border-t border-slate-800/80">
-              <View className="flex-row items-center justify-between mb-3">
-                <View>
-                  <Text className="text-base font-bold text-white">Direct Host Inquiries</Text>
-                  <Text className="text-xs text-slate-400">Questions you asked hosts with instant AI-grounded answers</Text>
-                </View>
-                {inquiries.length > 0 && (
-                  <View className="px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-500/30">
-                    <Text className="text-xs font-bold text-indigo-300">
-                      {inquiries.length} {inquiries.length === 1 ? 'Inquiry' : 'Inquiries'}
-                    </Text>
-                  </View>
-                )}
-              </View>
-
-              {inquiries.length === 0 ? (
-                <View className="p-6 bg-slate-900 border border-slate-800 rounded-2xl items-center text-center">
-                  <Text className="text-2xl mb-1">💬</Text>
-                  <Text className="text-sm font-bold text-white mb-0.5">No Inquiries Sent Yet</Text>
-                  <Text className="text-xs text-slate-400 max-w-md">
-                    Have questions about noise levels, dual monitors, or WiFi speeds? Ask directly on any space detail page to get an instant AI grounded reply.
-                  </Text>
-                </View>
-              ) : (
-                <View className="space-y-3">
-                  {inquiries.map((inq: any) => (
-                    <View key={inq.id} className="p-4 bg-slate-900 border border-slate-800 rounded-2xl floating-interactive">
-                      <View className="flex-row items-center justify-between mb-2">
-                        <Text className="text-xs font-bold text-indigo-400">Space #{inq.space_id} Inquiry</Text>
-                        <Text className="text-[10px] text-slate-500">{new Date(inq.created_at).toLocaleDateString()}</Text>
-                      </View>
-                      <Text className="text-xs font-semibold text-white mb-2">Q: {inq.question}</Text>
-                      {inq.ai_response && (
-                        <View className="p-3 bg-slate-950 border border-slate-800/80 rounded-xl mb-2">
-                          <Text className="text-[10px] font-bold text-indigo-300 mb-0.5">🤖 AI Instant Answer:</Text>
-                          <Text className="text-xs text-slate-300 leading-relaxed">{inq.ai_response}</Text>
-                        </View>
-                      )}
-                      {inq.response && (
-                        <View className="p-3 bg-emerald-950/30 border border-emerald-500/20 rounded-xl">
-                          <Text className="text-[10px] font-bold text-emerald-400 mb-0.5">👤 Host Response:</Text>
-                          <Text className="text-xs text-slate-300 leading-relaxed">{inq.response}</Text>
-                        </View>
-                      )}
-                    </View>
-                  ))}
-                </View>
-              )}
-            </View>
-          </View>
+          <DashboardSeekerTab
+            bookings={bookings}
+            inquiries={inquiries}
+            loading={loading}
+            cancelingId={cancelingId}
+            cancellationNotice={cancellationNotice}
+            setCancellationNotice={setCancellationNotice}
+            cancellationError={cancellationError}
+            setCancellationError={setCancellationError}
+            onCancelBooking={handleCancelBooking}
+            onNavigate={navigate}
+            formatCurrency={formatCurrency}
+            t={t}
+          />
         )}
 
         {/* Tab 2: Host Workspace & Listings */}
         {activeTab === 'host' && (
-          <View className="space-y-6">
-            {/* Host IoT Mesh & Connectivity Telemetry Banner */}
-            <View className="p-4 bg-emerald-950/40 border border-emerald-500/30 rounded-2xl flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <View className="flex-row items-center gap-3">
-                <View className="w-3 h-3 rounded-full bg-emerald-400" />
-                <View>
-                  <Text className="text-xs font-bold text-emerald-300">
-                    Host Access & IoT Connectivity Mesh: ONLINE (14ms Latency)
-                  </Text>
-                  <Text className="text-[11px] text-slate-400">
-                    ESP32 Bluetooth Mesh Synced • Door Relay Online • Geofence armed (25m) • Micro-Escrow UPI Active
-                  </Text>
-                </View>
-              </View>
-              <View className="flex-row items-center gap-2">
-                <View className="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/30">
-                  <Text className="text-[10px] font-bold text-emerald-300 uppercase">Hardware 99.9%</Text>
-                </View>
-              </View>
-            </View>
-
-            {/* Section A: Incoming Guest Reservations */}
-            <View>
-              <View className="flex-row items-center justify-between mb-3">
-                <View>
-                  <Text className="text-base font-bold text-white">Incoming Guest Reservations</Text>
-                  <Text className="text-xs text-slate-400">Bookings placed on your spaces with held escrow deposits</Text>
-                </View>
-                <View className="px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-500/30">
-                  <Text className="text-xs font-bold text-indigo-300">
-                    {hostBookings.length} {hostBookings.length === 1 ? 'Booking' : 'Bookings'}
-                  </Text>
-                </View>
-              </View>
-
-              {hostBookings.length === 0 ? (
-                <View className="p-6 bg-slate-900 border border-slate-800 rounded-2xl items-center text-center">
-                  <Text className="text-2xl mb-1">📅</Text>
-                  <Text className="text-sm font-bold text-white mb-0.5">No Guest Reservations Yet</Text>
-                  <Text className="text-xs text-slate-400 max-w-md">
-                    When seekers book your active spaces, their reservation details, access codes, and automated payout escrow will appear here.
-                  </Text>
-                </View>
-              ) : (
-                <View className="space-y-3">
-                  {hostBookings.map((hb) => (
-                    <View
-                      key={hb.id}
-                      className="p-4 bg-slate-900 border border-slate-800 rounded-2xl flex-col sm:flex-row items-start sm:items-center justify-between gap-3 floating-interactive"
-                    >
-                      <View className="flex-row items-center gap-3">
-                        <View className="w-10 h-10 rounded-xl bg-indigo-600/20 border border-indigo-500/30 items-center justify-center">
-                          <Text className="text-base">🎟️</Text>
-                        </View>
-                        <View>
-                          <View className="flex-row items-center gap-2">
-                            <Text className="text-sm font-bold text-white">
-                              {hb.seeker_name || 'Verified Seeker'}
-                            </Text>
-                            <View className="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/30">
-                              <Text className="text-[10px] font-bold text-emerald-300 uppercase">
-                                {hb.status}
-                              </Text>
-                            </View>
-                          </View>
-                          <Text className="text-xs text-slate-400">
-                            {hb.space_title || 'Space Listing'} • {hb.hours_booked || 1} hrs
-                          </Text>
-                        </View>
-                      </View>
-
-                      <View className="flex-row items-center gap-4 self-stretch sm:self-auto justify-between sm:justify-end">
-                        <View className="text-right">
-                          <Text className="text-sm font-bold text-emerald-400">₹{hb.total_price}</Text>
-                          <Text className="text-[10px] text-slate-400">
-                            Deposit: ₹{hb.deposit_held || 100} Held
-                          </Text>
-                        </View>
-                        <Pressable
-                          onPress={() => navigate(`/session/${hb.id}`)}
-                          className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl transition"
-                        >
-                          <Text className="text-xs font-semibold text-indigo-300">View Pass →</Text>
-                        </Pressable>
-                      </View>
-                    </View>
-                  ))}
-                </View>
-              )}
-            </View>
-
-            {/* Section B: Listed Spaces Portfolio */}
-            <View>
-              <View className="flex-row items-center justify-between mb-3">
-                <View>
-                  <Text className="text-base font-bold text-white">Your Listed Properties</Text>
-                  <Text className="text-xs text-slate-400">Manage active spaces, pricing, and availability</Text>
-                </View>
-                <View className="flex-row items-center gap-2">
-                  <Pressable
-                    onPress={() => navigate('/list-space')}
-                    className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 rounded-xl shadow-md transition"
-                  >
-                    <Text className="text-xs font-bold text-white">+ List New Space</Text>
-                  </Pressable>
-                </View>
-              </View>
-
-              {hostSpaces.length === 0 ? (
-                <View className="p-8 bg-slate-900 border border-slate-800 rounded-2xl items-center text-center floating-container">
-                  <Text className="text-3xl mb-2">🏠</Text>
-                  <Text className="text-sm font-bold text-white mb-1">No Listed Spaces Found</Text>
-                  <Text className="text-xs text-slate-400 mb-4 max-w-sm">
-                    Monetize your unused square footage. List a room, study desk, or studio in under 2 minutes.
-                  </Text>
-                  <View className="flex-row items-center gap-3">
-                    <Pressable
-                      onPress={handleSeedSampleSpace}
-                      disabled={seedingSpace}
-                      className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-xl"
-                    >
-                      <Text className="text-xs font-bold text-indigo-300">
-                        {seedingSpace ? 'Generating Pod...' : '⚡ Seed Turnkey Pod'}
-                      </Text>
-                    </Pressable>
-                    <Pressable
-                      onPress={() => navigate('/list-space')}
-                      className="px-4 py-2 bg-indigo-600 rounded-xl"
-                    >
-                      <Text className="text-xs font-bold text-white">List Your First Space</Text>
-                    </Pressable>
-                  </View>
-                </View>
-              ) : (
-                <View className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {hostSpaces.map((space) => (
-                    <View
-                      key={space.id}
-                      className="p-4 bg-slate-900 border border-slate-800 rounded-2xl flex-row items-center justify-between gap-4 floating-interactive"
-                    >
-                      <View className="flex-row items-center gap-3 flex-1">
-                        <Image
-                          source={{
-                            uri:
-                              space.photos && space.photos.length > 0
-                                ? space.photos[0]
-                                : 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=400&q=80',
-                          }}
-                          className="w-16 h-16 rounded-xl object-cover"
-                        />
-                        <View className="flex-1">
-                          <Text className="text-sm font-bold text-white" numberOfLines={1}>
-                            {space.title}
-                          </Text>
-                          <Text className="text-xs text-slate-400 mb-1">
-                            ₹{space.hourly_rate || space.price_hourly}/hr • {space.location || space.city}
-                          </Text>
-                          <View className="flex-row items-center gap-1.5">
-                            <View
-                              className={`w-2 h-2 rounded-full ${
-                                space.is_active ? 'bg-emerald-400' : 'bg-slate-600'
-                              }`}
-                            />
-                            <Text className="text-[10px] text-slate-400">
-                              {space.is_active ? 'Active & Accepting Bookings' : 'Paused / Offline'}
-                            </Text>
-                          </View>
-                        </View>
-                      </View>
-
-                      <Pressable
-                        onPress={() => handleToggleStatus(space.id)}
-                        className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl"
-                      >
-                        <Text className="text-xs font-medium text-slate-300">
-                          {space.is_active ? 'Pause' : 'Activate'}
-                        </Text>
-                      </Pressable>
-                    </View>
-                  ))}
-                </View>
-              )}
-            </View>
-          </View>
+          <DashboardHostTab
+            hostBookings={hostBookings}
+            hostSpaces={hostSpaces}
+            seedingSpace={seedingSpace}
+            onSeedSampleSpace={handleSeedSampleSpace}
+            onToggleStatus={handleToggleStatus}
+            onNavigate={navigate}
+          />
         )}
 
         {/* Tab 3: Security & Multi-Factor Authentication Settings */}
         {activeTab === 'security' && (
-          <View className="space-y-6">
-            {/* Header info */}
-            <View className="flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <View>
-                <Text className="text-xl font-bold text-white">Account Security & Authentication</Text>
-                <Text className="text-xs text-slate-400 mt-0.5">
-                  Manage your Multi-Factor Authentication (MFA), email verification gate, and security credentials.
-                </Text>
-              </View>
-              <View className="flex-row items-center gap-2">
-                <View className={`px-3 py-1 rounded-full border ${userState?.mfa_enabled ? 'bg-emerald-500/20 border-emerald-500/40' : 'bg-slate-800 border-slate-700'}`}>
-                  <Text className={`text-xs font-bold ${userState?.mfa_enabled ? 'text-emerald-300' : 'text-slate-400'}`}>
-                    {userState?.mfa_enabled ? '🔐 MFA Protected' : '🔓 Single-Factor Only'}
-                  </Text>
-                </View>
-              </View>
-            </View>
-
-            {/* Email Verification Card */}
-            <View className="p-6 bg-slate-900 border border-slate-800 rounded-3xl space-y-4">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0 ${userState?.is_email_verified ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/10 text-amber-400 border border-amber-500/30'}`}>
-                    {userState?.is_email_verified ? '✓' : '✉️'}
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-base font-bold text-white">Email Address Verification</span>
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${userState?.is_email_verified ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'}`}>
-                        {userState?.is_email_verified ? 'Verified' : 'Unverified'}
-                      </span>
-                    </div>
-                    <div className="text-xs text-slate-400 mt-0.5 font-mono">{userState?.email || 'No email registered'}</div>
-                  </div>
-                </div>
-
-                {!userState?.is_email_verified && (
-                  <button
-                    onClick={handleResendEmail}
-                    disabled={resendingEmail}
-                    className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shrink-0"
-                  >
-                    {resendingEmail ? 'Sending Link...' : 'Send Verification Email →'}
-                  </button>
-                )}
-              </div>
-
-              {emailNotice && (
-                <div className="p-3.5 bg-slate-950 border border-indigo-500/30 rounded-xl text-xs text-indigo-300">
-                  {emailNotice}
-                </div>
-              )}
-
-              {!userState?.is_email_verified && (
-                <div className="p-3.5 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-start gap-2.5">
-                  <span className="text-amber-400 text-sm mt-0.5">⚠️</span>
-                  <div className="text-xs text-amber-300">
-                    <strong>Email Verification Gate:</strong> Multi-Factor Authentication requires a verified email address to prevent account lockouts and protect recovery paths. Please verify your email before enrolling in TOTP MFA.
-                  </div>
-                </div>
-              )}
-            </View>
-
-            {/* TOTP Multi-Factor Authentication Card */}
-            <View className="p-6 bg-slate-900 border border-slate-800 rounded-3xl space-y-5">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0 ${userState?.mfa_enabled ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30' : 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/30'}`}>
-                    🔐
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-base font-bold text-white">Two-Factor Authentication (TOTP)</span>
-                      <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold ${userState?.mfa_enabled ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-slate-800 text-slate-400 border border-slate-700'}`}>
-                        {userState?.mfa_enabled ? 'Active (RFC 6238)' : 'Disabled'}
-                      </span>
-                    </div>
-                    <div className="text-xs text-slate-400 mt-0.5">
-                      Standard Time-based One-Time Passwords compatible with Google Authenticator, Microsoft Authenticator, and 1Password.
-                    </div>
-                  </div>
-                </div>
-
-                {userState?.mfa_enabled ? (
-                  <button
-                    onClick={() => {
-                      setShowDisableMfaModal(true);
-                      setDisableError(null);
-                      setDisableSuccess(null);
-                      setDisablePassword('');
-                      setDisableCode('');
-                      setDisableRecoveryCode('');
-                    }}
-                    className="px-4 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 font-bold text-xs transition shrink-0"
-                  >
-                    Disable Two-Factor Authentication
-                  </button>
-                ) : (
-                  <button
-                    onClick={handleStartMfaEnrollment}
-                    className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition shadow-lg shadow-indigo-600/25 shrink-0"
-                  >
-                    Enable Two-Factor Authentication →
-                  </button>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                <div className="p-4 bg-slate-950/80 border border-slate-800 rounded-2xl">
-                  <div className="text-base mb-1">📱</div>
-                  <div className="text-xs font-bold text-white mb-1">Authenticator App Support</div>
-                  <div className="text-[11px] text-slate-400 leading-relaxed">
-                    Uses standard RFC 6238 TOTP protocols. Works offline with Google Authenticator, Microsoft Authenticator, and Bitwarden.
-                  </div>
-                </div>
-                <div className="p-4 bg-slate-950/80 border border-slate-800 rounded-2xl">
-                  <div className="text-base mb-1">🛡️</div>
-                  <div className="text-xs font-bold text-white mb-1">Encrypted At Rest</div>
-                  <div className="text-[11px] text-slate-400 leading-relaxed">
-                    TOTP secrets are encrypted with Fernet symmetric cryptography and are never returned in public user profiles or APIs.
-                  </div>
-                </div>
-                <div className="p-4 bg-slate-950/80 border border-slate-800 rounded-2xl">
-                  <div className="text-base mb-1">🔑</div>
-                  <div className="text-xs font-bold text-white mb-1">Single-Use Backup Codes</div>
-                  <div className="text-[11px] text-slate-400 leading-relaxed">
-                    10 single-use recovery codes are issued upon enrollment so you never lose access if your mobile device is unavailable.
-                  </div>
-                </div>
-              </div>
-            </View>
-          </View>
+          <DashboardSecurityTab
+            userState={userState}
+            resendingEmail={resendingEmail}
+            emailNotice={emailNotice}
+            onResendEmail={handleResendEmail}
+            onStartMfaEnrollment={handleStartMfaEnrollment}
+            onOpenDisableMfaModal={() => {
+              setShowDisableMfaModal(true);
+              setDisableError(null);
+              setDisableSuccess(null);
+              setDisablePassword('');
+              setDisableCode('');
+              setDisableRecoveryCode('');
+            }}
+          />
         )}
       </View>
 
-      {/* MFA ENROLLMENT MODAL */}
-      {showMfaEnrollModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
-          <div className="bg-slate-900 border border-indigo-500/30 text-white w-full max-w-lg rounded-3xl floating-panel overflow-hidden my-6 transition-all">
-            <div className="p-6 border-b border-slate-800 flex items-center justify-between">
-              <div>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                  🔐 Security Enrollment
-                </span>
-                <h3 className="text-lg font-bold text-white mt-1">
-                  {mfaEnrollStep === 'recovery' ? 'Backup Recovery Codes' : 'Two-Factor Authentication Setup'}
-                </h3>
-              </div>
-              <button
-                onClick={() => {
-                  setShowMfaEnrollModal(false);
-                  setMfaEnrollError(null);
-                  setMfaCopyStatus(null);
-                }}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="p-6 space-y-4">
-              {mfaEnrollError && (
-                <div className="p-3.5 bg-rose-500/10 border border-rose-500/30 rounded-2xl flex items-start gap-2.5">
-                  <span className="text-rose-400 text-sm">⚠️</span>
-                  <p className="text-xs text-rose-300 font-medium">{mfaEnrollError}</p>
-                </div>
-              )}
-
-              {/* Email Verification Gate Notice */}
-              {!userState?.is_email_verified ? (
-                <div className="space-y-4 py-2">
-                  <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-2xl mx-auto shadow-inner">
-                    ✉️
-                  </div>
-                  <div className="text-center">
-                    <h4 className="text-base font-bold text-white mb-1">Email Verification Required</h4>
-                    <p className="text-xs text-slate-400 max-w-sm mx-auto">
-                      In accordance with SpaceLoop security standards, MFA enrollment is blocked until your email address (<span className="text-white font-mono">{userState?.email}</span>) is verified.
-                    </p>
-                  </div>
-
-                  <div className="pt-2 flex flex-col gap-2">
-                    <button
-                      onClick={handleResendEmail}
-                      disabled={resendingEmail}
-                      className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition"
-                    >
-                      {resendingEmail ? 'Sending Link...' : 'Send Verification Email Link →'}
-                    </button>
-                    <button
-                      onClick={() => setShowMfaEnrollModal(false)}
-                      className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition"
-                    >
-                      Close
-                    </button>
-                  </div>
-                </div>
-              ) : mfaEnrollStep === 'scan' ? (
-                <div className="space-y-4">
-                  {mfaEnrollLoading && !mfaSetupData ? (
-                    <div className="py-12 flex flex-col items-center justify-center">
-                      <div className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin mb-3" />
-                      <p className="text-xs text-slate-400">Generating cryptographic TOTP key...</p>
-                    </div>
-                  ) : mfaSetupData ? (
-                    <>
-                      <div className="text-center">
-                        <p className="text-xs text-slate-400">
-                          Scan the QR code below with your authenticator app (Google Authenticator, Microsoft Authenticator, 1Password, or Authy):
-                        </p>
-                      </div>
-
-                      <div className="flex justify-center py-2">
-                        <img
-                          src={mfaSetupData.qr_code}
-                          alt="SpaceLoop MFA QR Code"
-                          className="w-48 h-48 rounded-2xl p-2 bg-white shadow-xl"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-400 mb-1 text-center">
-                          Or enter this secret key manually into your app:
-                        </label>
-                        <div className="flex items-center gap-2 p-2.5 bg-slate-950 border border-slate-800 rounded-xl">
-                          <code className="text-xs font-mono text-indigo-300 flex-1 text-center tracking-wider select-all break-all">
-                            {mfaSetupData.secret}
-                          </code>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              navigator.clipboard.writeText(mfaSetupData.secret);
-                              setMfaCopyStatus('Copied!');
-                              setTimeout(() => setMfaCopyStatus(null), 2000);
-                            }}
-                            className="px-2.5 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-300 text-[10px] font-bold shrink-0 transition"
-                          >
-                            {mfaCopyStatus || 'Copy'}
-                          </button>
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold text-white mb-1.5 text-center">
-                          Enter the 6-digit code from your app to verify setup:
-                        </label>
-                        <input
-                          type="text"
-                          maxLength={6}
-                          autoFocus
-                          value={mfaEnrollCode}
-                          onChange={(e) => setMfaEnrollCode(e.target.value.replace(/\D/g, ''))}
-                          placeholder="000000"
-                          className="w-full text-center tracking-[0.4em] text-2xl font-mono px-4 py-3 rounded-xl border border-slate-700 bg-slate-950 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        />
-                      </div>
-
-                      <div className="pt-2 flex items-center gap-3">
-                        <button
-                          type="button"
-                          onClick={() => setShowMfaEnrollModal(false)}
-                          className="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleConfirmMfaEnrollment}
-                          disabled={mfaEnrollLoading || mfaEnrollCode.length !== 6}
-                          className="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-bold text-xs transition shadow-lg shadow-indigo-600/25"
-                        >
-                          {mfaEnrollLoading ? 'Activating...' : 'Verify & Enable MFA →'}
-                        </button>
-                      </div>
-                    </>
-                  ) : null}
-                </div>
-              ) : (
-                /* Recovery Codes Display Step */
-                <div className="space-y-4">
-                  <div className="p-3.5 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-start gap-2.5">
-                    <span className="text-amber-400 text-base">⚠️</span>
-                    <div className="text-xs text-amber-300">
-                      <strong>Save your backup codes now:</strong> If you lose access to your authenticator app, these single-use recovery codes are the only way to recover your account. Each code can be used at most once. They will not be displayed again.
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2.5 p-4 bg-slate-950 border border-slate-800 rounded-2xl">
-                    {mfaEnrollRecoveryCodes.map((rc, idx) => (
-                      <div key={idx} className="flex items-center gap-2 font-mono text-xs text-indigo-300 py-1 px-2 rounded bg-slate-900 border border-slate-800/80">
-                        <span className="text-slate-500 text-[10px] w-4">{idx + 1}.</span>
-                        <span className="font-bold tracking-wider">{rc}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="pt-2 flex flex-col sm:flex-row items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        navigator.clipboard.writeText(mfaEnrollRecoveryCodes.join('\n'));
-                        setMfaCopyStatus('All 10 codes copied to clipboard!');
-                        setTimeout(() => setMfaCopyStatus(null), 3000);
-                      }}
-                      className="w-full sm:flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition"
-                    >
-                      {mfaCopyStatus || '📋 Copy All 10 Codes'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowMfaEnrollModal(false);
-                      }}
-                      className="w-full sm:flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition shadow-lg shadow-indigo-600/25"
-                    >
-                      I Have Saved My Codes ✓
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* MFA DISABLE MODAL */}
-      {showDisableMfaModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
-          <div className="bg-slate-900 border border-rose-500/30 text-white w-full max-w-md rounded-3xl floating-panel overflow-hidden my-6 transition-all">
-            <div className="p-6 border-b border-slate-800 flex items-center justify-between">
-              <div>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                  ⚠️ Security Deactivation
-                </span>
-                <h3 className="text-lg font-bold text-white mt-1">
-                  Disable Two-Factor Authentication
-                </h3>
-              </div>
-              <button
-                onClick={() => {
-                  setShowDisableMfaModal(false);
-                  setDisableError(null);
-                  setDisableSuccess(null);
-                }}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="p-6 space-y-4">
-              {disableError && (
-                <div className="p-3.5 bg-rose-500/10 border border-rose-500/30 rounded-2xl flex items-start gap-2.5">
-                  <span className="text-rose-400 text-sm">⚠️</span>
-                  <p className="text-xs text-rose-300 font-medium">{disableError}</p>
-                </div>
-              )}
-
-              {disableSuccess && (
-                <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl flex items-start gap-2.5">
-                  <span className="text-emerald-400 text-sm">✓</span>
-                  <p className="text-xs text-emerald-300 font-medium">{disableSuccess}</p>
-                </div>
-              )}
-
-              <p className="text-xs text-slate-400">
-                To disable two-factor authentication, verify your account password and either your current 6-digit TOTP code or a single-use backup recovery code.
-              </p>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Account Password</label>
-                <input
-                  type="password"
-                  value={disablePassword}
-                  onChange={(e) => setDisablePassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-rose-500 transition"
-                  required
-                />
-              </div>
-
-              {!disableUseRecovery ? (
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">
-                    6-Digit Authenticator Code
-                  </label>
-                  <input
-                    type="text"
-                    maxLength={6}
-                    value={disableCode}
-                    onChange={(e) => setDisableCode(e.target.value.replace(/\D/g, ''))}
-                    placeholder="000000"
-                    className="w-full text-center tracking-[0.3em] font-mono text-lg px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-rose-500 transition"
-                  />
-                </div>
-              ) : (
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">
-                    Single-Use Backup Recovery Code
-                  </label>
-                  <input
-                    type="text"
-                    value={disableRecoveryCode}
-                    onChange={(e) => setDisableRecoveryCode(e.target.value.toUpperCase())}
-                    placeholder="XXXX-XXXX"
-                    className="w-full text-center font-mono text-sm px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-rose-500 transition uppercase"
-                  />
-                </div>
-              )}
-
-              <div className="flex items-center justify-between text-xs pt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDisableUseRecovery(!disableUseRecovery);
-                    setDisableError(null);
-                  }}
-                  className="text-indigo-400 hover:underline font-medium"
-                >
-                  {disableUseRecovery ? '← Use 6-digit TOTP code' : '🔑 Use a backup recovery code instead'}
-                </button>
-              </div>
-
-              <div className="pt-2 flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setShowDisableMfaModal(false)}
-                  className="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleConfirmDisableMfa}
-                  disabled={disableLoading || !disablePassword || (!disableUseRecovery ? disableCode.length !== 6 : !disableRecoveryCode.trim())}
-                  className="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white font-bold text-xs transition shadow-lg shadow-rose-600/25"
-                >
-                  {disableLoading ? 'Verifying...' : 'Confirm Deactivation'}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <DashboardMfaModals
+        userState={userState}
+        resendingEmail={resendingEmail}
+        onResendEmail={handleResendEmail}
+        showMfaEnrollModal={showMfaEnrollModal}
+        setShowMfaEnrollModal={setShowMfaEnrollModal}
+        mfaEnrollStep={mfaEnrollStep}
+        mfaSetupData={mfaSetupData}
+        mfaEnrollCode={mfaEnrollCode}
+        setMfaEnrollCode={setMfaEnrollCode}
+        mfaEnrollRecoveryCodes={mfaEnrollRecoveryCodes}
+        mfaEnrollLoading={mfaEnrollLoading}
+        mfaEnrollError={mfaEnrollError}
+        setMfaEnrollError={setMfaEnrollError}
+        mfaCopyStatus={mfaCopyStatus}
+        setMfaCopyStatus={setMfaCopyStatus}
+        onConfirmMfaEnrollment={handleConfirmMfaEnrollment}
+        showDisableMfaModal={showDisableMfaModal}
+        setShowDisableMfaModal={setShowDisableMfaModal}
+        disablePassword={disablePassword}
+        setDisablePassword={setDisablePassword}
+        disableCode={disableCode}
+        setDisableCode={setDisableCode}
+        disableRecoveryCode={disableRecoveryCode}
+        setDisableRecoveryCode={setDisableRecoveryCode}
+        disableUseRecovery={disableUseRecovery}
+        setDisableUseRecovery={setDisableUseRecovery}
+        disableLoading={disableLoading}
+        disableError={disableError}
+        setDisableError={setDisableError}
+        disableSuccess={disableSuccess}
+        setDisableSuccess={setDisableSuccess}
+        onConfirmDisableMfa={handleConfirmDisableMfa}
+      />
     </View>
   );
 };
