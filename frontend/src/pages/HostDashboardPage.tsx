@@ -4,6 +4,10 @@ import { User, Booking, Space } from '../types';
 import { request } from '../services/api';
 import { toggleSpaceStatus, getInquiries, editSpace, replyInquiry } from '../services/spaces';
 import { acceptBooking, rejectBooking, cancelBooking } from '../services/bookings';
+import { HostAuthGate } from './host/dashboard/HostAuthGate';
+import { HostReservationsTable } from './host/dashboard/HostReservationsTable';
+import { HostInquiriesPanel } from './host/dashboard/HostInquiriesPanel';
+import { HostEditSpaceModal } from './host/dashboard/HostEditSpaceModal';
 
 interface HostDashboardPageProps {
   currentUser: User | null;
@@ -276,111 +280,11 @@ export const HostDashboardPage: React.FC<HostDashboardPageProps> = ({
   // If user is not logged in as a verified host, display the Host Authentication Gate
   if (!currentUser || !currentUser.is_host) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto space-y-8">
-          {/* Header */}
-          <div className="text-center space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold uppercase tracking-wider">
-              🏡 SpaceLoop Host Management Portal
-            </div>
-            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white">
-              Property Owner & Host Portal
-            </h1>
-            <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto">
-              Monetize unutilized residential or commercial space securely under Section 52 of the Indian Easements Act with automated electricity billing audits and NPCI bank payouts.
-            </p>
-          </div>
-
-          {/* Authentication Gate Card */}
-          <div className="bg-slate-900/90 border border-amber-500/30 rounded-3xl p-6 sm:p-10 floating-container space-y-8 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-2xl shrink-0">
-                🛡️
-              </div>
-              <div className="space-y-1">
-                <h2 className="text-xl font-bold text-white">
-                  Host Authentication & Property KYC Required
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-400">
-                  To protect students and property owners alike, access to space listing, pricing controls, and daily UPI payouts is strictly reserved for verified hosts.
-                </p>
-              </div>
-            </div>
-
-            {/* Two Pillars of Host Verification */}
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div className="p-5 rounded-2xl bg-slate-950/60 border border-slate-800 space-y-2 floating-interactive">
-                <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
-                  <span>⚡ 1. State Discom Electricity Verification</span>
-                </div>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  We cross-reference the property's Consumer Account (CA#) against State Electricity Board (BBPS) records to confirm physical possession and utility standing.
-                </p>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-slate-950/60 border border-slate-800 space-y-2 floating-interactive">
-                <div className="flex items-center gap-2 text-emerald-400 font-bold text-sm">
-                  <span>🏦 2. NPCI ₹1 Penny Drop Bank Validation</span>
-                </div>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Instant ₹1 penny drop to the host's UPI VPA confirms legal beneficiary account ownership before any seeker payouts or deposits are collected.
-                </p>
-              </div>
-            </div>
-
-            {/* Action Call to Action */}
-            <div className="pt-4 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="text-xs text-slate-400">
-                {currentUser ? (
-                  <span>
-                    Currently signed in as <span className="text-white font-semibold">{currentUser.email}</span> (Seeker account).
-                  </span>
-                ) : (
-                  <span>Sign in with your host credentials or complete a 60-second host registration.</span>
-                )}
-              </div>
-
-              <div className="flex items-center gap-3 w-full sm:w-auto">
-                <button
-                  type="button"
-                  onClick={() => navigate('/dashboard')}
-                  className="w-full sm:w-auto px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition text-center"
-                >
-                  Go to Seeker Portal
-                </button>
-                <button
-                  type="button"
-                  onClick={onOpenHostAuthModal}
-                  className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs transition shadow-lg shadow-amber-500/20 text-center"
-                >
-                  {currentUser ? 'Upgrade Account to Host →' : 'Sign In as Host / Register Property →'}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Host Benefits Overview */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
-            <div className="p-4 rounded-2xl bg-slate-900/40 border border-slate-800 floating-interactive">
-              <div className="text-2xl font-black text-amber-400">88%</div>
-              <div className="text-xs font-bold text-slate-200 mt-1">Host Payout Retention</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">Lowest platform take-rate in India</div>
-            </div>
-            <div className="p-4 rounded-2xl bg-slate-900/40 border border-slate-800 floating-interactive">
-              <div className="text-2xl font-black text-emerald-400">T+0</div>
-              <div className="text-xs font-bold text-slate-200 mt-1">Instant Daily UPI Payouts</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">Direct into your verified bank account</div>
-            </div>
-            <div className="p-4 rounded-2xl bg-slate-900/40 border border-slate-800 floating-interactive">
-              <div className="text-2xl font-black text-indigo-400">Sec 52</div>
-              <div className="text-xs font-bold text-slate-200 mt-1">Indian Easements License</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">Strict tenancy & eviction exclusion</div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <HostAuthGate
+        currentUser={currentUser}
+        onNavigate={navigate}
+        onOpenHostAuthModal={onOpenHostAuthModal}
+      />
     );
   }
 
@@ -656,216 +560,24 @@ export const HostDashboardPage: React.FC<HostDashboardPageProps> = ({
         </div>
 
         {/* Incoming Seeker Reservations */}
-        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4 floating-container">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-xl font-bold text-white">Incoming Reservations & Check-Ins</h2>
-              <p className="text-xs text-slate-400">
-                Verified student and professional seekers booked at your properties.
-              </p>
-            </div>
-            <span className="text-xs font-bold text-slate-400">
-              {hostBookings.length} total bookings
-            </span>
-          </div>
-
-          {hostBookings.length === 0 ? (
-            <div className="py-8 text-center text-slate-500 text-xs">
-              No recent reservations logged yet. Incoming seeker bookings will appear here automatically.
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs text-slate-300">
-                <thead className="bg-slate-950/60 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
-                  <tr>
-                    <th className="py-3 px-4">Booking Ref</th>
-                    <th className="py-3 px-4">Seeker</th>
-                    <th className="py-3 px-4">Space</th>
-                    <th className="py-3 px-4">Date & Slot</th>
-                    <th className="py-3 px-4">Earnings</th>
-                    <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800">
-                  {hostBookings.map((bk) => {
-                    const status = bk.status || 'confirmed';
-                    const badgeClass =
-                      status === 'pending'
-                        ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-                        : status === 'confirmed'
-                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                        : status === 'active'
-                        ? 'bg-sky-500/10 text-sky-400 border-sky-500/30'
-                        : status === 'completed'
-                        ? 'bg-indigo-500/10 text-indigo-400 border-indigo-500/30'
-                        : 'bg-rose-500/10 text-rose-400 border-rose-500/30';
-
-                    return (
-                      <tr key={bk.id} className="hover:bg-slate-800/30 transition">
-                        <td className="py-3 px-4 font-mono font-bold text-indigo-400">
-                          #{bk.id}
-                        </td>
-                        <td className="py-3 px-4 font-semibold text-white">
-                          {bk.user_name || (bk as any).seeker_name || 'Academic Seeker'}
-                        </td>
-                        <td className="py-3 px-4 text-slate-300">
-                          {bk.space_title || 'Micro-Space'}
-                        </td>
-                        <td className="py-3 px-4 text-slate-400">
-                          {bk.start_time ? new Date(bk.start_time).toLocaleDateString() : 'Today'}
-                        </td>
-                        <td className="py-3 px-4 font-bold text-emerald-400">
-                          ₹{bk.total_price || (bk as any).amount || 150}
-                        </td>
-                        <td className="py-3 px-4">
-                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${badgeClass}`}>
-                            {status}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-right">
-                          {status === 'pending' ? (
-                            <div className="flex items-center justify-end gap-1.5">
-                              <button
-                                type="button"
-                                disabled={actionLoadingId === bk.id}
-                                onClick={() => handleAcceptBooking(bk.id)}
-                                className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] transition shadow disabled:opacity-50"
-                              >
-                                {actionLoadingId === bk.id ? '...' : '✓ Accept'}
-                              </button>
-                              <button
-                                type="button"
-                                disabled={actionLoadingId === bk.id}
-                                onClick={() => handleRejectBooking(bk.id)}
-                                className="px-2 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 font-bold text-[11px] transition disabled:opacity-50"
-                              >
-                                Decline
-                              </button>
-                            </div>
-                          ) : status === 'confirmed' ? (
-                            <div className="flex items-center justify-end gap-2">
-                              <span className="text-[11px] text-emerald-400/80 font-medium">Ready for check-in</span>
-                              <button
-                                type="button"
-                                disabled={actionLoadingId === bk.id}
-                                onClick={() => handleCancelBooking(bk.id)}
-                                className="px-2 py-0.5 rounded-lg border border-rose-500/30 hover:border-rose-500/60 bg-rose-500/5 hover:bg-rose-500/10 text-rose-300 hover:text-rose-200 text-[10px] font-semibold transition disabled:opacity-50"
-                              >
-                                {actionLoadingId === bk.id ? '...' : 'Cancel'}
-                              </button>
-                            </div>
-                          ) : status === 'active' ? (
-                            <span className="text-[11px] text-sky-400 font-medium inline-flex items-center gap-1">
-                              <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse" /> In session
-                            </span>
-                          ) : status === 'completed' ? (
-                            <span className="text-[11px] text-slate-500">Checked out</span>
-                          ) : (
-                            <span className="text-[11px] text-rose-400/80">Declined</span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+        <HostReservationsTable
+          hostBookings={hostBookings}
+          actionLoadingId={actionLoadingId}
+          onAcceptBooking={handleAcceptBooking}
+          onRejectBooking={handleRejectBooking}
+          onCancelBooking={handleCancelBooking}
+        />
 
         {/* Guest Space Inquiries Received */}
-        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4 floating-container">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-xl font-bold text-white">Guest Space Inquiries</h2>
-              <p className="text-xs text-slate-400">
-                Direct questions from seekers with automated AI responses grounded in your property amenities.
-              </p>
-            </div>
-            {inquiries.length > 0 && (
-              <span className="text-xs font-bold text-indigo-400">
-                {inquiries.length} {inquiries.length === 1 ? 'inquiry' : 'inquiries'}
-              </span>
-            )}
-          </div>
-
-          {inquiries.length === 0 ? (
-            <div className="py-8 text-center text-slate-500 text-xs">
-              No seeker inquiries received yet. Direct questions about your listing's amenities, quietness, and WiFi will appear here.
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {inquiries.map((inq: any) => (
-                <div key={inq.id} className="p-4 bg-slate-950 border border-slate-800/80 rounded-2xl floating-interactive">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold text-amber-400">Space #{inq.space_id} Inquiry</span>
-                    <span className="text-[10px] text-slate-500">{new Date(inq.created_at).toLocaleDateString()}</span>
-                  </div>
-                  <div className="text-xs font-semibold text-white mb-2">Q: {inq.question}</div>
-                  {inq.ai_response && (
-                    <div className="p-3 bg-slate-900 border border-slate-800 rounded-xl mb-2">
-                      <div className="text-[10px] font-bold text-indigo-300 mb-0.5">🤖 AI Instant Answer:</div>
-                      <div className="text-xs text-slate-300 leading-relaxed">{inq.ai_response}</div>
-                    </div>
-                  )}
-                  {inq.response ? (
-                    <div className="p-3 bg-emerald-950/30 border border-emerald-500/20 rounded-xl">
-                      <div className="text-[10px] font-bold text-emerald-400 mb-0.5">👤 Your Host Response:</div>
-                      <div className="text-xs text-slate-300">{inq.response}</div>
-                    </div>
-                  ) : replyingInquiryId === inq.id ? (
-                    <div className="space-y-2 mt-2 pt-2 border-t border-slate-800">
-                      <textarea
-                        value={replyText}
-                        onChange={(e) => setReplyText(e.target.value)}
-                        placeholder="Write your host reply to this seeker..."
-                        className="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-amber-500"
-                        rows={2}
-                      />
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          disabled={sendingReply || !replyText.trim()}
-                          onClick={() => handleSendReply(inq.id)}
-                          className="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold rounded-lg transition disabled:opacity-50"
-                        >
-                          {sendingReply ? 'Sending...' : 'Send Answer'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setReplyingInquiryId(null);
-                            setReplyText('');
-                          }}
-                          className="px-3 py-1.5 text-xs text-slate-400 hover:text-white"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-900">
-                      <span className="text-[11px] text-emerald-400 flex items-center gap-1.5">
-                        <span>✓ Answered automatically via AI Space Inspector metadata</span>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setReplyingInquiryId(inq.id);
-                          setReplyText('');
-                        }}
-                        className="text-[11px] text-indigo-400 hover:text-indigo-300 font-bold underline"
-                      >
-                        Add Personal Host Reply
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <HostInquiriesPanel
+          inquiries={inquiries}
+          replyingInquiryId={replyingInquiryId}
+          setReplyingInquiryId={setReplyingInquiryId}
+          replyText={replyText}
+          setReplyText={setReplyText}
+          sendingReply={sendingReply}
+          onSendReply={handleSendReply}
+        />
 
         {/* Indian Easements Act Section 52 Legal Compliance Badge */}
         <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 floating-interactive">
@@ -892,150 +604,31 @@ export const HostDashboardPage: React.FC<HostDashboardPageProps> = ({
 
       {/* Edit Space Modal */}
       {editingSpace && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
-          <div className="bg-slate-900 border border-indigo-500/30 text-white w-full max-w-xl rounded-3xl overflow-hidden my-6 transition-all shadow-2xl">
-            <div className="p-6 border-b border-slate-800 bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 flex items-center justify-between">
-              <div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                  Host Management
-                </span>
-                <h3 className="text-lg font-bold text-white mt-1">Edit Listing: {editingSpace.title}</h3>
-              </div>
-              <button
-                onClick={() => setEditingSpace(null)}
-                type="button"
-                className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition"
-              >
-                ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveEdit} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
-              {editError && (
-                <div className="p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-300 text-xs font-medium">
-                  {editError}
-                </div>
-              )}
-
-              <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Listing Title</label>
-                <input
-                  type="text"
-                  value={editTitle}
-                  onChange={(e) => setEditTitle(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:border-indigo-500"
-                  required
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">Category</label>
-                  <input
-                    type="text"
-                    value={editCategory}
-                    onChange={(e) => setEditCategory(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:border-indigo-500"
-                    placeholder="Workspace / Study Pod / Studio"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">Hourly Rate (₹)</label>
-                  <input
-                    type="number"
-                    value={editHourlyRate}
-                    onChange={(e) => setEditHourlyRate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:border-indigo-500"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">Locality / Neighborhood</label>
-                  <input
-                    type="text"
-                    value={editLocation}
-                    onChange={(e) => setEditLocation(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:border-indigo-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">Daily Rate (₹, optional)</label>
-                  <input
-                    type="number"
-                    value={editDailyRate}
-                    onChange={(e) => setEditDailyRate(e.target.value)}
-                    placeholder="e.g. 450"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:border-indigo-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Full Address</label>
-                <input
-                  type="text"
-                  value={editAddress}
-                  onChange={(e) => setEditAddress(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:border-indigo-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Amenities (comma-separated)</label>
-                <input
-                  type="text"
-                  value={editAmenities}
-                  onChange={(e) => setEditAmenities(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:border-indigo-500"
-                  placeholder="WiFi, Power Outlets, AC, Ergonomic Chair"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Description</label>
-                <textarea
-                  value={editDescription}
-                  onChange={(e) => setEditDescription(e.target.value)}
-                  rows={3}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:border-indigo-500"
-                />
-              </div>
-
-              <div className="flex items-center gap-3 p-3 bg-slate-950 rounded-xl border border-slate-800">
-                <input
-                  type="checkbox"
-                  id="edit_is_active"
-                  checked={editIsActive}
-                  onChange={(e) => setEditIsActive(e.target.checked)}
-                  className="rounded border-slate-700 text-emerald-500 focus:ring-emerald-400"
-                />
-                <label htmlFor="edit_is_active" className="text-xs text-slate-300 cursor-pointer">
-                  Listing is active and searchable in the marketplace
-                </label>
-              </div>
-
-              <div className="p-4 border-t border-slate-800 flex items-center justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setEditingSpace(null)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingEdit}
-                  className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-lg shadow-indigo-600/30 transition disabled:opacity-50"
-                >
-                  {savingEdit ? 'Saving...' : 'Save Space Changes'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <HostEditSpaceModal
+          editingSpace={editingSpace}
+          editTitle={editTitle}
+          setEditTitle={setEditTitle}
+          editCategory={editCategory}
+          setEditCategory={setEditCategory}
+          editHourlyRate={editHourlyRate}
+          setEditHourlyRate={setEditHourlyRate}
+          editDailyRate={editDailyRate}
+          setEditDailyRate={setEditDailyRate}
+          editLocation={editLocation}
+          setEditLocation={setEditLocation}
+          editAddress={editAddress}
+          setEditAddress={setEditAddress}
+          editDescription={editDescription}
+          setEditDescription={setEditDescription}
+          editAmenities={editAmenities}
+          setEditAmenities={setEditAmenities}
+          editIsActive={editIsActive}
+          setEditIsActive={setEditIsActive}
+          savingEdit={savingEdit}
+          editError={editError}
+          onSave={handleSaveEdit}
+          onClose={() => setEditingSpace(null)}
+        />
       )}
     </div>
   );
