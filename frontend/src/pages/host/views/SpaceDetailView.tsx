@@ -17,6 +17,9 @@ import {
   HostCard,
   HostDetailSkeleton,
 } from '../components';
+import { SpaceListingTab } from './space-detail/SpaceListingTab';
+import { SpacePricingTab } from './space-detail/SpacePricingTab';
+import { SpaceVerificationTab, SpaceAccessTab } from './space-detail/SpaceVerificationAccessTabs';
 
 export const SpaceDetailView: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -452,129 +455,26 @@ export const SpaceDetailView: React.FC = () => {
 
         {/* TAB 2: LISTING FORM */}
         {activeTab === 'listing' && (
-          <HostCard
-            title="Listing Metadata"
-            subtitle="Specify details seekers see during search and discovery"
-            icon="fa-solid fa-pen-to-square"
-            action={
-              <button
-                type="button"
-                onClick={handleAiOptimize}
-                disabled={optimizingAi}
-                className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-indigo-600 hover:from-amber-400 hover:to-indigo-500 text-white font-bold text-xs shadow-md transition flex items-center gap-1.5"
-              >
-                <i className={`fa-solid ${optimizingAi ? 'fa-spinner animate-spin' : 'fa-wand-magic-sparkles'} text-xs`} />
-                <span>{optimizingAi ? 'Optimizing...' : 'AI Enhance Copy'}</span>
-              </button>
-            }
-          >
-            <div className="space-y-5">
-              {aiSuggestions && (
-                <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-xs text-amber-300">
-                  ✨ {aiSuggestions}
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">Space Title</label>
-                  <input
-                    type="text"
-                    value={title}
-                    onChange={e => setTitle(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500/60 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none transition"
-                    placeholder="e.g. Quiet High-Speed Tech Pod"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">Category</label>
-                  <select
-                    value={category}
-                    onChange={e => setCategory(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500/60 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none transition"
-                  >
-                    <option value="Workspace">Workspace / Desk</option>
-                    <option value="Studio">Studio / Production</option>
-                    <option value="Storage">Micro-Storage</option>
-                    <option value="Meeting">Meeting Room</option>
-                    <option value="Event">Event Space</option>
-                    <option value="Creative">Creative / Maker</option>
-                    <option value="Parking">EV / Secure Parking</option>
-                  </select>
-                </div>
-
-                <div className="md:col-span-2">
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">Detailed Description</label>
-                  <textarea
-                    rows={4}
-                    value={description}
-                    onChange={e => setDescription(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500/60 rounded-xl p-3.5 text-xs text-white focus:outline-none leading-relaxed transition"
-                    placeholder="Describe your space, atmosphere, best uses, and quiet hours..."
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">Area (Square Feet)</label>
-                  <input
-                    type="number"
-                    value={sqft}
-                    onChange={e => setSqft(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500/60 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none transition"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">Max Occupancy</label>
-                  <input
-                    type="number"
-                    value={capacity}
-                    onChange={e => setCapacity(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500/60 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none transition"
-                  />
-                </div>
-
-                <div className="md:col-span-2">
-                  <label className="text-xs font-semibold text-slate-300 block mb-1.5">Amenities & Equipment</label>
-                  <div className="flex flex-wrap gap-2 mb-3">
-                    {amenities.map(a => (
-                      <span
-                        key={a}
-                        className="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs border border-slate-700 flex items-center gap-1.5"
-                      >
-                        <span>{a}</span>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveAmenity(a)}
-                          className="text-slate-500 hover:text-rose-400 text-xs"
-                        >
-                          ×
-                        </button>
-                      </span>
-                    ))}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      value={newAmenityInput}
-                      onChange={e => setNewAmenityInput(e.target.value)}
-                      onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), handleAddAmenity())}
-                      placeholder="Add amenity (e.g. 500Mbps Fiber, Ergonomic Chair, 4K Monitor)..."
-                      className="flex-1 bg-slate-950 border border-slate-800 focus:border-amber-500/60 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none transition"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleAddAmenity}
-                      className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition"
-                    >
-                      Add
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </HostCard>
+          <SpaceListingTab
+            title={title}
+            setTitle={setTitle}
+            category={category}
+            setCategory={setCategory}
+            description={description}
+            setDescription={setDescription}
+            sqft={sqft}
+            setSqft={setSqft}
+            capacity={capacity}
+            setCapacity={setCapacity}
+            amenities={amenities}
+            newAmenityInput={newAmenityInput}
+            setNewAmenityInput={setNewAmenityInput}
+            onAddAmenity={handleAddAmenity}
+            onRemoveAmenity={handleRemoveAmenity}
+            optimizingAi={optimizingAi}
+            aiSuggestions={aiSuggestions}
+            onAiOptimize={handleAiOptimize}
+          />
         )}
 
         {/* TAB 3: AVAILABILITY */}
@@ -629,232 +529,42 @@ export const SpaceDetailView: React.FC = () => {
 
         {/* TAB 4: PRICING */}
         {activeTab === 'pricing' && (
-          <div className="space-y-6">
-            <HostCard
-              title="Hourly & Micro-Lease Rates"
-              subtitle="All rentals calculate rental subtotal + 5% platform fee + ₹100 UPI escrow deposit"
-              icon="fa-solid fa-indian-rupee-sign"
-            >
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">Hourly Base Rate (₹)</label>
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">₹</span>
-                    <input
-                      type="number"
-                      value={hourlyRate}
-                      onChange={e => setHourlyRate(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500/60 rounded-xl pl-7 pr-3 py-2 text-xs text-white focus:outline-none transition"
-                    />
-                  </div>
-                  <span className="text-[10px] text-slate-500 mt-1 block">Min ₹20/hr • Recommended ₹50 - ₹200/hr</span>
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">Daily Cap Rate (₹ optional)</label>
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">₹</span>
-                    <input
-                      type="number"
-                      value={dailyRate}
-                      onChange={e => setDailyRate(e.target.value)}
-                      placeholder="e.g. 450"
-                      className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500/60 rounded-xl pl-7 pr-3 py-2 text-xs text-white focus:outline-none transition"
-                    />
-                  </div>
-                  <span className="text-[10px] text-slate-500 mt-1 block">Full 8+ hour day maximum discount cap</span>
-                </div>
-              </div>
-            </HostCard>
-
-            {/* Smart Pricing Suggestion Tool */}
-            <div className="p-5 rounded-2xl bg-gradient-to-br from-indigo-950/40 to-slate-900 border border-indigo-500/30 space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xs">
-                    <i className="fa-solid fa-calculator" />
-                  </div>
-                  <h4 className="text-xs font-bold text-white uppercase tracking-wider">AI Neighborhood Pricing Engine</h4>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleCalculateAiPricing}
-                  disabled={estimatingPrice}
-                  className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition"
-                >
-                  {estimatingPrice ? 'Calculating...' : 'Run Yield Estimate'}
-                </button>
-              </div>
-
-              {calculatorEstimate ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-                  <div className="p-3 rounded-xl bg-slate-950/70 border border-indigo-500/20 text-center">
-                    <div className="text-[10px] text-slate-400 font-mono">Suggested Rate</div>
-                    <div className="text-base font-black text-amber-400 font-mono">₹{calculatorEstimate.suggested_hourly_rate || 75}/hr</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-950/70 border border-indigo-500/20 text-center">
-                    <div className="text-[10px] text-slate-400 font-mono">Estimated Monthly</div>
-                    <div className="text-base font-black text-emerald-400 font-mono">₹{calculatorEstimate.estimated_monthly_earnings?.toLocaleString('en-IN') || '14,500'}</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-950/70 border border-indigo-500/20 text-center">
-                    <div className="text-[10px] text-slate-400 font-mono">Est. Occupancy</div>
-                    <div className="text-base font-black text-sky-400 font-mono">{calculatorEstimate.estimated_occupancy_rate || 65}%</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-950/70 border border-indigo-500/20 text-center">
-                    <div className="text-[10px] text-slate-400 font-mono">Demand Index</div>
-                    <div className="text-base font-black text-indigo-300">High (Urban)</div>
-                  </div>
-                </div>
-              ) : (
-                <p className="text-xs text-slate-400">
-                  Run the neighborhood yield estimate to analyze real micro-space pricing across {location || 'your area'}.
-                </p>
-              )}
-            </div>
-          </div>
+          <SpacePricingTab
+            hourlyRate={hourlyRate}
+            setHourlyRate={setHourlyRate}
+            dailyRate={dailyRate}
+            setDailyRate={setDailyRate}
+            location={location}
+            calculatorEstimate={calculatorEstimate}
+            estimatingPrice={estimatingPrice}
+            onCalculateAiPricing={handleCalculateAiPricing}
+          />
         )}
 
         {/* TAB 5: VERIFICATION */}
         {activeTab === 'verification' && (
-          <HostCard
-            title="Discom Utility & Address Verification"
-            subtitle="Electricity connection verifies legitimate host ownership of the physical premises"
-            icon="fa-solid fa-shield-halved"
-          >
-            <div className="space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">Discom Consumer Account (CA) Number</label>
-                  <input
-                    type="text"
-                    value={discomCaNumber}
-                    onChange={e => setDiscomCaNumber(e.target.value)}
-                    placeholder="e.g. 100294819"
-                    className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500/60 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none font-mono transition"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">Consumer Name on Utility Bill</label>
-                  <input
-                    type="text"
-                    value={discomConsumerName}
-                    onChange={e => setDiscomConsumerName(e.target.value)}
-                    placeholder="e.g. Rajesh Sharma"
-                    className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500/60 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none transition"
-                  />
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-sm ${
-                    space.is_verified ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'
-                  }`}>
-                    <i className={space.is_verified ? 'fa-solid fa-shield-check' : 'fa-solid fa-clock'} />
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-white">
-                      {space.is_verified ? 'Premises Verified by Discom' : 'Pending Verification Check'}
-                    </div>
-                    <div className="text-[11px] text-slate-400">
-                      {space.is_verified
-                        ? 'CA bill name matches host Aadhaar identity.'
-                        : 'Save the CA number above and click Verify in Space Verification.'}
-                    </div>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => navigate('/host/verification')}
-                  className="px-3.5 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs font-semibold border border-amber-500/30 transition"
-                >
-                  Verification Hub →
-                </button>
-              </div>
-            </div>
-          </HostCard>
+          <SpaceVerificationTab
+            space={space}
+            discomCaNumber={discomCaNumber}
+            setDiscomCaNumber={setDiscomCaNumber}
+            discomConsumerName={discomConsumerName}
+            setDiscomConsumerName={setDiscomConsumerName}
+            onNavigate={navigate}
+          />
         )}
 
         {/* TAB 6: ACCESS & SECURITY */}
         {activeTab === 'access' && (
-          <HostCard
-            title="Physical Access Controls & 50m Perimeter"
-            subtitle="Configure how renters enter physical doors and enforce automated 50-meter GPS proximity"
-            icon="fa-solid fa-key"
-          >
-            <div className="space-y-5">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">Physical Access Mechanism</label>
-                  <select
-                    value={accessType}
-                    onChange={e => setAccessType(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500/60 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none transition"
-                  >
-                    <option value="room_qr">Room Dynamic QR Code (Scanned on Wall)</option>
-                    <option value="keybox">Physical Keybox / Lockbox PIN</option>
-                    <option value="smart_lock">Smart Door Lock (BLE / WiFi)</option>
-                    <option value="host_greeter">Host In-Person Greeting</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">Geofence Radius (Meters)</label>
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="range"
-                      min={20}
-                      max={150}
-                      step={5}
-                      value={geofenceRadius}
-                      onChange={e => setGeofenceRadius(Number(e.target.value))}
-                      className="flex-1 accent-amber-500 cursor-pointer"
-                    />
-                    <span className="font-mono text-xs font-bold text-amber-400 bg-slate-950 px-2 py-1 rounded border border-slate-800">
-                      {geofenceRadius}m
-                    </span>
-                  </div>
-                  <span className="text-[10px] text-slate-500 mt-1 block">50m is the default zero-spoofing threshold.</span>
-                </div>
-
-                {accessType === 'keybox' && (
-                  <div className="md:col-span-2">
-                    <label className="text-xs font-semibold text-slate-300 block mb-1">Keybox Lock Code</label>
-                    <input
-                      type="text"
-                      value={keyboxCode}
-                      onChange={e => setKeyboxCode(e.target.value)}
-                      placeholder="e.g. 4819"
-                      className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500/60 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none font-mono transition"
-                    />
-                    <span className="text-[10px] text-slate-500 mt-1 block">Revealed to seeker ONLY after GPS arrival verification within 50m.</span>
-                  </div>
-                )}
-
-                {accessType === 'room_qr' && (
-                  <div className="md:col-span-2 p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <div className="text-xs font-bold text-white">Dynamic Room QR Token</div>
-                        <div className="text-[10px] text-slate-400">Print this QR code to place on the space entrance door.</div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleRegenerateQrToken}
-                        className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition"
-                      >
-                        Regenerate
-                      </button>
-                    </div>
-                    <div className="font-mono text-xs text-amber-300 bg-slate-900 p-2.5 rounded-lg border border-slate-800 select-all">
-                      {roomQrToken}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </HostCard>
+          <SpaceAccessTab
+            accessType={accessType}
+            setAccessType={setAccessType}
+            geofenceRadius={geofenceRadius}
+            setGeofenceRadius={setGeofenceRadius}
+            keyboxCode={keyboxCode}
+            setKeyboxCode={setKeyboxCode}
+            roomQrToken={roomQrToken}
+            onRegenerateQrToken={handleRegenerateQrToken}
+          />
         )}
 
         {/* TAB 7: BOOKINGS */}
