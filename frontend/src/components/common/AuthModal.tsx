@@ -263,19 +263,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white w-full max-w-lg rounded-3xl floating-panel overflow-hidden my-6 transition-all">
+      <div className="bg-white border border-slate-200 text-slate-900 w-full max-w-lg rounded-3xl floating-panel overflow-hidden my-6 transition-all">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
+        <div className="flex items-center justify-between p-6 border-b border-slate-200 bg-slate-50/50">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-indigo-100 text-indigo-700 border border-indigo-200">
                 🚀 {t('nav.seekerPortal')}
               </span>
             </div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+            <h2 className="text-xl font-bold text-slate-900">
               {mode === 'login' ? t('auth.loginTitle') : t('auth.registerTitle')}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-500">
               {mode === 'login'
                 ? t('nav.signIn')
                 : t('nav.signUp')}
@@ -284,7 +284,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <button
             onClick={onClose}
             type="button"
-            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
           >
             ✕
           </button>
@@ -343,15 +343,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
           )}
           {error && !unverifiedEmail && (
-            <div className="p-3.5 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 rounded-2xl flex items-start gap-2">
+            <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl flex items-start gap-2">
               <span className="text-rose-500 text-sm">⚠️</span>
-              <p className="text-xs text-rose-700 dark:text-rose-300 font-medium">{error}</p>
+              <p className="text-xs text-rose-700 font-medium">{error}</p>
             </div>
           )}
           {successMsg && !verificationSent && (
-            <div className="p-3.5 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-2xl flex items-start gap-2">
+            <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-start gap-2">
               <span className="text-emerald-500 text-sm">✓</span>
-              <p className="text-xs text-emerald-700 dark:text-emerald-300 font-medium">{successMsg}</p>
+              <p className="text-xs text-emerald-700 font-medium">{successMsg}</p>
             </div>
           )}
 
@@ -362,20 +362,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 ✉️
               </div>
               <div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white">Check Your Email</h3>
-                <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 max-w-sm mx-auto leading-relaxed">
-                  We've sent a verification link to <strong className="text-indigo-600 dark:text-indigo-400 font-semibold">{registeredEmail}</strong>. Please click the link in that email to activate your account.
+                <h3 className="text-xl font-bold text-slate-900">Check Your Email</h3>
+                <p className="text-xs text-slate-600 mt-2 max-w-sm mx-auto leading-relaxed">
+                  We've sent a verification link to <strong className="text-indigo-600 font-semibold">{registeredEmail}</strong>. Please click the link in that email to activate your account.
                 </p>
               </div>
 
               {resendStatus && (
-                <div className="p-3 bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 rounded-xl text-xs text-indigo-700 dark:text-indigo-300">
+                <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-xl text-xs text-indigo-700">
                   {resendStatus}
                 </div>
               )}
 
-              <div className="p-4 bg-slate-100 dark:bg-slate-900/60 rounded-xl border border-slate-200 dark:border-slate-800 text-left text-xs text-slate-500 dark:text-slate-400 space-y-1.5">
-                <p className="font-semibold text-slate-700 dark:text-slate-300">Tips:</p>
+              <div className="p-4 bg-slate-100 rounded-xl border border-slate-200 text-left text-xs text-slate-500 space-y-1.5">
+                <p className="font-semibold text-slate-700">Tips:</p>
                 <p>• The verification link expires in 24 hours.</p>
                 <p>• Be sure to check your Spam or Junk folder if you do not see it within a minute.</p>
               </div>
@@ -385,7 +385,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   type="button"
                   disabled={resending}
                   onClick={() => handleResendEmail(registeredEmail)}
-                  className="w-full py-2.5 rounded-xl border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 font-bold text-xs transition disabled:opacity-50"
+                  className="w-full py-2.5 rounded-xl border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 font-bold text-xs transition disabled:opacity-50"
                 >
                   {resending ? 'Sending...' : 'Resend Verification Email'}
                 </button>
@@ -410,10 +410,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <div className="w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400 text-2xl mx-auto mb-3 shadow-inner">
                   🔐
                 </div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                <h3 className="text-lg font-bold text-slate-900">
                   Two-Factor Authentication
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
+                <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
                   {useRecoveryCode
                     ? 'Enter one of your single-use backup recovery codes to complete sign in.'
                     : 'Enter the 6-digit verification code generated by your authenticator app (Google Authenticator, Microsoft Authenticator, etc.).'}
@@ -422,7 +422,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
               {!useRecoveryCode ? (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 text-center">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5 text-center">
                     6-Digit Security Code
                   </label>
                   <input
@@ -432,12 +432,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     value={mfaCode}
                     onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ''))}
                     placeholder="000000"
-                    className="w-full text-center tracking-[0.4em] text-2xl font-mono px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full text-center tracking-[0.4em] text-2xl font-mono px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
               ) : (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 text-center">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5 text-center">
                     Single-Use Recovery Code (e.g. A1B2-C3D4)
                   </label>
                   <input
@@ -446,7 +446,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     value={mfaRecoveryCode}
                     onChange={(e) => setMfaRecoveryCode(e.target.value.toUpperCase())}
                     placeholder="XXXX-XXXX"
-                    className="w-full text-center font-mono text-base uppercase px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full text-center font-mono text-base uppercase px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
               )}
@@ -458,7 +458,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     setUseRecoveryCode(!useRecoveryCode);
                     setError(null);
                   }}
-                  className="text-indigo-600 dark:text-indigo-400 hover:underline font-medium"
+                  className="text-indigo-600 hover:underline font-medium"
                 >
                   {useRecoveryCode
                     ? '← Use 6-digit authenticator code'
@@ -474,7 +474,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     setMfaRecoveryCode('');
                     setError(null);
                   }}
-                  className="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 font-medium"
+                  className="text-slate-500 hover:text-slate-700 font-medium"
                 >
                   Cancel
                 </button>
@@ -491,14 +491,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           ) : (
             <>
               {/* Authentication Method Selector */}
-              <div className="flex rounded-xl bg-slate-100 dark:bg-slate-950 p-1 border border-slate-200 dark:border-slate-800">
+              <div className="flex rounded-xl bg-slate-100 p-1 border border-slate-200">
                 <button
                   type="button"
                   onClick={() => setMethod('credentials')}
                   className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition ${
                     method === 'credentials'
-                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-300'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-500 hover:text-slate-800'
               }`}
             >
               {t('auth.guestLoginTab')}
@@ -508,8 +508,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               onClick={() => setMethod('sso')}
               className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition ${
                 method === 'sso'
-                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-300'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-500 hover:text-slate-800'
               }`}
             >
               {t('auth.studentLoginTab')}
@@ -519,8 +519,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               onClick={() => setMethod('digilocker')}
               className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition ${
                 method === 'digilocker'
-                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-300'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-500 hover:text-slate-800'
               }`}
             >
               {t('verify.aadhaarVerification')}
@@ -533,7 +533,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               {mode === 'register' && (
                 <>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
                       {t('auth.fullNameLabel')}
                     </label>
                     <input
@@ -542,12 +542,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder={t('auth.fullNamePlaceholder')}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
                       {t('auth.roleLabel')}
                     </label>
                     <div className="grid grid-cols-2 gap-2">
@@ -556,8 +556,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         onClick={() => setRole('seeker')}
                         className={`p-2.5 rounded-xl border text-left text-xs font-bold transition ${
                           role === 'seeker'
-                            ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-500 text-indigo-700 dark:text-indigo-300'
-                            : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                            ? 'bg-indigo-50 border-indigo-500 text-indigo-700'
+                            : 'border-slate-200 text-slate-600'
                         }`}
                       >
                         <div>🎟️ {t('nav.seekerPortal')}</div>
@@ -568,8 +568,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         onClick={() => setRole('host')}
                         className={`p-2.5 rounded-xl border text-left text-xs font-bold transition ${
                           role === 'host'
-                            ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-500 text-indigo-700 dark:text-indigo-300'
-                            : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                            ? 'bg-indigo-50 border-indigo-500 text-indigo-700'
+                            : 'border-slate-200 text-slate-600'
                         }`}
                       >
                         <div>🏠 {t('nav.hostPortal')}</div>
@@ -581,7 +581,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
                   {t('auth.emailLabel')}
                 </label>
                 <input
@@ -590,12 +590,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={t('auth.emailPlaceholder')}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
                   {t('auth.passwordLabel')}
                 </label>
                 <input
@@ -604,13 +604,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={t('auth.passwordPlaceholder')}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
               {mode === 'register' && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     {t('auth.confirmPasswordLabel')}
                   </label>
                   <input
@@ -619,7 +619,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder={t('auth.passwordPlaceholder')}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
               )}
@@ -641,12 +641,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {/* METHOD 2: University SSO */}
           {method === 'sso' && (
             <form onSubmit={handleSsoSubmit} className="space-y-3.5">
-              <div className="p-3 bg-indigo-50/70 dark:bg-indigo-950/40 rounded-xl border border-indigo-200 dark:border-indigo-800 text-xs text-indigo-800 dark:text-indigo-300">
+              <div className="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 text-xs text-indigo-800">
                 🎓 <strong>{t('verify.studentKycCard')}:</strong> {t('verify.collegeIdUpload')}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
                   {t('auth.fullNameLabel')}
                 </label>
                 <input
@@ -655,12 +655,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={t('auth.fullNamePlaceholder')}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
                   {t('auth.collegeLabel')}
                 </label>
                 <input
@@ -669,13 +669,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={collegeName}
                   onChange={(e) => setCollegeName(e.target.value)}
                   placeholder="e.g. IIT / BITS / University"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Student ID / Roll No
                   </label>
                   <input
@@ -684,11 +684,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     value={studentId}
                     onChange={(e) => setStudentId(e.target.value)}
                     placeholder="e.g. 2024CS01"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Academic Email
                   </label>
                   <input
@@ -697,7 +697,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     value={collegeEmail}
                     onChange={(e) => setCollegeEmail(e.target.value)}
                     placeholder="name@college.edu.in"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
               </div>
@@ -715,12 +715,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {/* METHOD 3: DigiLocker Aadhaar */}
           {method === 'digilocker' && (
             <form onSubmit={handleDigiLockerSubmit} className="space-y-3.5">
-              <div className="p-3 bg-emerald-50/70 dark:bg-emerald-950/40 rounded-xl border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-300">
+              <div className="p-3 bg-emerald-50/70 rounded-xl border border-emerald-200 text-xs text-emerald-800">
                 🛡️ <strong>{t('verify.digilockerConsent')}:</strong> {t('verify.aadhaarVerification')}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
                   {t('auth.fullNameLabel')}
                 </label>
                 <input
@@ -729,13 +729,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={t('auth.fullNamePlaceholder')}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     {t('verify.aadhaarVerification')}
                   </label>
                   <input
@@ -745,11 +745,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     onChange={(e) => setAadhaarNumber(e.target.value)}
                     placeholder="XXXX XXXX XXXX"
                     maxLength={14}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     DigiLocker OTP
                   </label>
                   <input
@@ -759,13 +759,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     onChange={(e) => setOtp(e.target.value)}
                     placeholder="6-digit OTP"
                     maxLength={6}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
                   {t('auth.roleLabel')}
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -774,8 +774,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     onClick={() => setRole('seeker')}
                     className={`p-2.5 rounded-xl border text-center text-xs font-bold transition ${
                       role === 'seeker'
-                        ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-700 dark:text-emerald-300'
-                        : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                        ? 'bg-emerald-50 border-emerald-500 text-emerald-700'
+                        : 'border-slate-200 text-slate-600'
                     }`}
                   >
                     {t('nav.seekerPortal')}
@@ -785,8 +785,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     onClick={() => setRole('host')}
                     className={`p-2.5 rounded-xl border text-center text-xs font-bold transition ${
                       role === 'host'
-                        ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-700 dark:text-emerald-300'
-                        : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                        ? 'bg-emerald-50 border-emerald-500 text-emerald-700'
+                        : 'border-slate-200 text-slate-600'
                     }`}
                   >
                     {t('nav.hostPortal')}
@@ -805,9 +805,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           )}
 
           {/* Toggle between Login and Sign Up */}
-          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 text-center">
+          <div className="pt-3 border-t border-slate-200 text-center">
             {mode === 'login' ? (
-              <p className="text-xs text-slate-600 dark:text-slate-400">
+              <p className="text-xs text-slate-600">
                 {t('auth.noAccount')}{' '}
                 <button
                   type="button"
@@ -816,13 +816,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     setError(null);
                     setSuccessMsg(null);
                   }}
-                  className="font-bold text-indigo-600 dark:text-indigo-400 hover:underline ml-1"
+                  className="font-bold text-indigo-600 hover:underline ml-1"
                 >
                   {t('auth.registerBtn')}
                 </button>
               </p>
             ) : (
-              <p className="text-xs text-slate-600 dark:text-slate-400">
+              <p className="text-xs text-slate-600">
                 {t('auth.haveAccount')}{' '}
                 <button
                   type="button"
@@ -831,7 +831,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     setError(null);
                     setSuccessMsg(null);
                   }}
-                  className="font-bold text-indigo-600 dark:text-indigo-400 hover:underline ml-1"
+                  className="font-bold text-indigo-600 hover:underline ml-1"
                 >
                   {t('auth.loginBtn')}
                 </button>

@@ -13,7 +13,6 @@ import { useTranslation } from '../../i18n';
 interface ArchitectCardProps {
   member: TeamMember;
   accent: AccentThemeToken;
-  isLight: boolean;
   onInspect: () => void;
   onCopyEmail: (email: string, id: string) => void;
   isCopied: boolean;
@@ -24,7 +23,6 @@ interface ArchitectCardProps {
 export const ArchitectCard: React.FC<ArchitectCardProps> = ({
   member,
   accent,
-  isLight,
   onInspect,
   onCopyEmail,
   isCopied,
@@ -89,19 +87,17 @@ export const ArchitectCard: React.FC<ArchitectCardProps> = ({
       ref={cardRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={`ag-glass-card group p-5 flex flex-col justify-between overflow-hidden relative border ${
-        isLight ? accent.borderLight : accent.borderDark
-      }`}
+      className={`ag-glass-card group p-5 flex flex-col justify-between overflow-hidden relative border ${accent.borderLight}`}
       style={{
         // Define localized spotlight glow token
-        ['--card-spotlight-color' as string]: `rgba(${accent.rgb}, ${isLight ? 0.16 : 0.25})`,
+        ['--card-spotlight-color' as string]: `rgba(${accent.rgb}, 0.16)`,
       }}
     >
       {/* Precision Corner Crosshairs (+) (Section 11) */}
-      <div className="ag-crosshair top-3 left-3 text-slate-400 dark:text-slate-500" />
-      <div className="ag-crosshair top-3 right-3 text-slate-400 dark:text-slate-500" />
-      <div className="ag-crosshair bottom-3 left-3 text-slate-400 dark:text-slate-500" />
-      <div className="ag-crosshair bottom-3 right-3 text-slate-400 dark:text-slate-500" />
+      <div className="ag-crosshair top-3 left-3 text-slate-400" />
+      <div className="ag-crosshair top-3 right-3 text-slate-400" />
+      <div className="ag-crosshair bottom-3 left-3 text-slate-400" />
+      <div className="ag-crosshair bottom-3 right-3 text-slate-400" />
 
       {/* Cursor-Reactive Specular Spotlight Layer (Section 4) */}
       {!prefersReducedMotion && !isTouchDevice && (
@@ -111,7 +107,7 @@ export const ArchitectCard: React.FC<ArchitectCardProps> = ({
       {/* Profile Overview (Basic Information) */}
       <div className="relative z-10 flex flex-col items-center text-center gap-3 mb-4 pt-1 sm:pt-2">
         {/* Face-Safe 4:5 Portrait Frame with Shimmer & Lighting Shift (Section 8) */}
-        <div className="w-24 sm:w-28 shrink-0 aspect-[4/5] ag-portrait-frame bg-slate-100 dark:bg-slate-900 border border-[#D0E6F7] dark:border-white/10 shadow-md">
+        <div className="w-24 sm:w-28 shrink-0 aspect-[4/5] ag-portrait-frame bg-slate-100 border border-[#D0E6F7] shadow-md">
           {!hasImageFailed ? (
             <>
               <img
@@ -123,8 +119,8 @@ export const ArchitectCard: React.FC<ArchitectCardProps> = ({
               <div className="ag-portrait-shimmer" />
             </>
           ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center p-3 bg-gradient-to-b from-slate-100 to-slate-200 dark:from-slate-900 dark:to-slate-950 text-slate-500 text-center">
-              <div className="w-10 h-10 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center text-[#0B3D91] dark:text-slate-300 mb-1.5 shadow-xs">
+            <div className="w-full h-full flex flex-col items-center justify-center p-3 bg-gradient-to-b from-slate-100 to-slate-200 text-slate-500 text-center">
+              <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#0B3D91] mb-1.5 shadow-xs">
                 <AccentIcon className="w-5 h-5" />
               </div>
               <span className="text-[9px] font-mono font-bold uppercase">{member.badgeNumber} // PHOTO</span>
@@ -151,29 +147,29 @@ export const ArchitectCard: React.FC<ArchitectCardProps> = ({
           </div>
 
           {/* Member Name */}
-          <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug font-display">
+          <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-snug font-display">
             {member.name}
           </h3>
 
           {/* Domain Focus */}
-          <div className="text-[11px] font-mono font-medium text-slate-500 dark:text-slate-400 mt-1 mb-2 line-clamp-1">
-            {t('architect.domainLabel')} <span className="text-slate-700 dark:text-slate-300 font-semibold">{member.domain}</span>
+          <div className="text-[11px] font-mono font-medium text-slate-500 mt-1 mb-2 line-clamp-1">
+            {t('architect.domainLabel')} <span className="text-slate-700 font-semibold">{member.domain}</span>
           </div>
 
           {/* Bio Introduction */}
-          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-normal line-clamp-3">
+          <p className="text-xs text-slate-600 leading-relaxed font-normal line-clamp-3">
             {member.intro}
           </p>
         </div>
       </div>
 
       {/* Action Area: Inspect Specs & Contact */}
-      <div className="relative z-10 pt-3 border-t border-[#D0E6F7] dark:border-white/[0.08] flex flex-col gap-2.5">
+      <div className="relative z-10 pt-3 border-t border-[#D0E6F7] flex flex-col gap-2.5">
         {/* Inspect Specs Button (Section 1: Basic Info -> Inspect Specs) */}
         <button
           type="button"
           onClick={onInspect}
-          className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-mono font-bold bg-[#F0F8FF] hover:bg-[#E0F2FE] text-[#0B3D91] hover:text-[#072C6B] border border-[#D0E6F7] hover:border-[#3BA7F2] dark:bg-slate-800/80 dark:hover:bg-slate-700 dark:text-cyan-300 dark:border-white/10 dark:hover:border-cyan-500/40 transition-all duration-200 shadow-2xs focus-visible:ring-2 focus-visible:ring-[#0B3D91] focus-visible:outline-hidden"
+          className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-mono font-bold bg-[#F0F8FF] hover:bg-[#E0F2FE] text-[#0B3D91] hover:text-[#072C6B] border border-[#D0E6F7] hover:border-[#3BA7F2] transition-all duration-200 shadow-2xs focus-visible:ring-2 focus-visible:ring-[#0B3D91] focus-visible:outline-hidden"
           title={`Inspect ${member.name}'s architecture specifications`}
           aria-label={`Inspect ${member.name}'s architecture specifications`}
         >
@@ -187,11 +183,11 @@ export const ArchitectCard: React.FC<ArchitectCardProps> = ({
             {/* Email Mailto Link */}
             <a
               href={`mailto:${member.email}`}
-              className="ag-contact-btn px-2.5 py-1.5 bg-white hover:bg-[#F0F8FF] text-slate-800 hover:text-[#0B3D91] border border-[#D0E6F7] hover:border-[#3BA7F2] dark:bg-slate-800/90 dark:hover:bg-slate-750 dark:border-white/10 dark:text-slate-200 dark:hover:text-white shadow-2xs focus-visible:ring-2 focus-visible:ring-[#0B3D91]"
+              className="ag-contact-btn px-2.5 py-1.5 bg-white hover:bg-[#F0F8FF] text-slate-800 hover:text-[#0B3D91] border border-[#D0E6F7] hover:border-[#3BA7F2] shadow-2xs focus-visible:ring-2 focus-visible:ring-[#0B3D91]"
               title={`Send email to ${member.email}`}
               aria-label={`Send direct email to ${member.name} at ${member.email}`}
             >
-              <Mail className="w-3.5 h-3.5 text-[#0B3D91] dark:text-cyan-400 shrink-0" />
+              <Mail className="w-3.5 h-3.5 text-[#0B3D91] shrink-0" />
               <span className="font-mono text-[11px]">{t('architect.email')}</span>
             </a>
 
@@ -199,7 +195,7 @@ export const ArchitectCard: React.FC<ArchitectCardProps> = ({
             <button
               type="button"
               onClick={() => onCopyEmail(member.email, member.id)}
-              className="ag-contact-btn w-8 h-8 p-0 bg-white hover:bg-[#F0F8FF] text-slate-500 hover:text-[#0B3D91] border border-[#D0E6F7] dark:bg-slate-800/90 dark:hover:bg-slate-700 dark:border-white/10 dark:text-slate-400 dark:hover:text-white shadow-2xs focus-visible:ring-2 focus-visible:ring-[#0B3D91]"
+              className="ag-contact-btn w-8 h-8 p-0 bg-white hover:bg-[#F0F8FF] text-slate-500 hover:text-[#0B3D91] border border-[#D0E6F7] shadow-2xs focus-visible:ring-2 focus-visible:ring-[#0B3D91]"
               title="Copy email address"
               aria-label={`Copy ${member.name}'s email address`}
             >
@@ -216,7 +212,7 @@ export const ArchitectCard: React.FC<ArchitectCardProps> = ({
             href={member.linkedin}
             target="_blank"
             rel="noopener noreferrer"
-            className="ag-contact-btn px-2.5 py-1.5 bg-white hover:bg-[#0A66C2]/10 border border-[#D0E6F7] hover:border-[#0A66C2]/50 text-slate-800 hover:text-[#0A66C2] dark:bg-slate-800/90 dark:hover:bg-[#0A66C2]/20 dark:border-white/10 dark:hover:border-[#0A66C2]/60 dark:text-slate-200 dark:hover:text-white shadow-2xs focus-visible:ring-2 focus-visible:ring-[#0B3D91]"
+            className="ag-contact-btn px-2.5 py-1.5 bg-white hover:bg-[#0A66C2]/10 border border-[#D0E6F7] hover:border-[#0A66C2]/50 text-slate-800 hover:text-[#0A66C2] shadow-2xs focus-visible:ring-2 focus-visible:ring-[#0B3D91]"
             title={`View ${member.name}'s LinkedIn Profile`}
             aria-label={`Open ${member.name}'s LinkedIn profile in new tab`}
           >

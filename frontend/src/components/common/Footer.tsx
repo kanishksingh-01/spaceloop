@@ -38,11 +38,8 @@ export const Footer: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-10">
             {/* Brand (5 cols) */}
             <div className="md:col-span-5 space-y-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center text-white text-sm shadow-md shadow-primary/25">
-                  <i className="fa-solid fa-infinity" />
-                </div>
-                <span className="text-xl font-extrabold text-text-primary tracking-tight">{t('common.brand')}</span>
+              <div className="flex items-center">
+                <span className="text-xl font-display font-extrabold text-text-primary tracking-tight">SPACELOOP</span>
               </div>
               <p className="text-sm text-text-secondary font-semibold italic">
                 &ldquo;Work &bull; Create &bull; Meet &bull; Build &bull; Learn &bull; Host &bull; Grow&rdquo;

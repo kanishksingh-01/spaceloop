@@ -31,7 +31,6 @@ export interface AccentThemeToken {
   color: string;
   rgb: string;
   borderLight: string;
-  borderDark: string;
   text: string;
   badge: string;
   glow: string;

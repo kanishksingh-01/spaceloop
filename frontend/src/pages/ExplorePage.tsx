@@ -31,14 +31,14 @@ export const ExplorePage: React.FC = () => {
 
   const categories = [
     { label: t('explore.filterAll') || 'All Spaces', icon: 'fa-border-all', value: 'All' },
-    { label: t('explore.filterDesk') || 'Desks & Workstations', icon: 'fa-laptop-code', value: 'Workspace', color: 'text-indigo-500 dark:text-indigo-400' },
-    { label: t('explore.filterMeeting') || 'Meeting Rooms', icon: 'fa-handshake', value: 'Meeting', color: 'text-blue-500 dark:text-blue-400' },
-    { label: t('explore.filterStudio') || 'Podcast & Photo Studios', icon: 'fa-microphone-lines', value: 'Studio', color: 'text-purple-500 dark:text-purple-400' },
-    { label: t('landing.studyCategory') || 'Workshops', icon: 'fa-screwdriver-wrench', value: 'Workshop', color: 'text-amber-500 dark:text-amber-400' },
-    { label: t('landing.spacesTitle') || 'Retail', icon: 'fa-store', value: 'Retail', color: 'text-pink-500 dark:text-pink-400' },
-    { label: t('explore.filterStorage') || 'Storage', icon: 'fa-boxes-stacked', value: 'Storage', color: 'text-yellow-500 dark:text-yellow-400' },
-    { label: t('explore.filterStudy') || 'Quiet Study Pods', icon: 'fa-book-open', value: 'Study', color: 'text-emerald-500 dark:text-emerald-400' },
-    { label: t('explore.filterEvent') || 'Event Spaces', icon: 'fa-users', value: 'Event', color: 'text-cyan-500 dark:text-cyan-400' },
+    { label: t('explore.filterDesk') || 'Desks & Workstations', icon: 'fa-laptop-code', value: 'Workspace', color: 'text-indigo-500' },
+    { label: t('explore.filterMeeting') || 'Meeting Rooms', icon: 'fa-handshake', value: 'Meeting', color: 'text-blue-500' },
+    { label: t('explore.filterStudio') || 'Podcast & Photo Studios', icon: 'fa-microphone-lines', value: 'Studio', color: 'text-purple-500' },
+    { label: t('landing.studyCategory') || 'Workshops', icon: 'fa-screwdriver-wrench', value: 'Workshop', color: 'text-amber-500' },
+    { label: t('landing.spacesTitle') || 'Retail', icon: 'fa-store', value: 'Retail', color: 'text-pink-500' },
+    { label: t('explore.filterStorage') || 'Storage', icon: 'fa-boxes-stacked', value: 'Storage', color: 'text-yellow-500' },
+    { label: t('explore.filterStudy') || 'Quiet Study Pods', icon: 'fa-book-open', value: 'Study', color: 'text-emerald-500' },
+    { label: t('explore.filterEvent') || 'Event Spaces', icon: 'fa-users', value: 'Event', color: 'text-cyan-500' },
   ];
 
   const quickHubs = [
@@ -316,24 +316,24 @@ export const ExplorePage: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col antialiased">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col antialiased">
       {/* 1. HERO & PRIMARY DISCOVERY SEARCH ENGINE */}
-      <section className="bg-white dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800/80 pt-10 pb-8 sm:pt-14 sm:pb-10">
+      <section className="bg-white border-b border-slate-200 pt-10 pb-8 sm:pt-14 sm:pb-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Headline & Subtitle */}
           <div className="text-center max-w-2xl mx-auto mb-8">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 text-xs font-medium mb-3.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-medium mb-3.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-indigo-600" />
               <span>{t('explore.aiMatchLabel')}</span>
-              <span className="text-slate-300 dark:text-slate-700">•</span>
-              <span className="text-slate-600 dark:text-slate-400">{t('common.availableNow')}</span>
+              <span className="text-slate-300">•</span>
+              <span className="text-slate-600">{t('common.availableNow')}</span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900 leading-tight">
               {t('explore.title')}
             </h1>
 
-            <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl mx-auto">
+            <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl mx-auto">
               {t('explore.subtitle')}
             </p>
           </div>
@@ -345,37 +345,37 @@ export const ExplorePage: React.FC = () => {
                 e.preventDefault();
                 handleAiSearch();
               }}
-              className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-2xl shadow-sm hover:border-indigo-400 dark:hover:border-indigo-500/60 transition-all p-2 flex flex-col md:flex-row items-stretch md:items-center gap-2"
+              className="bg-white border border-slate-300 rounded-2xl shadow-sm hover:border-indigo-400 transition-all p-2 flex flex-col md:flex-row items-stretch md:items-center gap-2"
             >
               {/* Keyword / Vibe Input Segment */}
               <div className="flex-1 flex items-center gap-3 px-3 py-2">
-                <i className="fa-solid fa-wand-magic-sparkles text-indigo-500 dark:text-indigo-400 text-sm shrink-0" />
+                <i className="fa-solid fa-wand-magic-sparkles text-indigo-500 text-sm shrink-0" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={t('explore.searchPlaceholder')}
-                  className="w-full bg-transparent border-none text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-0"
+                  className="w-full bg-transparent border-none text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-0"
                 />
               </div>
 
               {/* Subtle Hairline Vertical Divider */}
-              <div className="hidden md:block w-px h-8 bg-slate-200 dark:bg-slate-800 shrink-0" />
+              <div className="hidden md:block w-px h-8 bg-slate-200 shrink-0" />
 
               {/* Location Input Segment with GPS */}
               <div className="flex-1 flex items-center gap-2 px-3 py-2">
-                <i className="fa-solid fa-location-dot text-slate-400 dark:text-slate-500 text-sm shrink-0" />
+                <i className="fa-solid fa-location-dot text-slate-400 text-sm shrink-0" />
                 <input
                   type="text"
                   value={locationInput}
                   onChange={(e) => setLocationInput(e.target.value)}
                   placeholder={t('explore.filterLocation') + ' (e.g. Pune, Hauz Khas)'}
-                  className="w-full bg-transparent border-none text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-0"
+                  className="w-full bg-transparent border-none text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-0"
                 />
                 <button
                   type="button"
                   onClick={detectCurrentLocation}
-                  className="shrink-0 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-750 px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition"
+                  className="shrink-0 text-xs font-medium text-slate-600 hover:text-indigo-600 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition"
                   title="Detect my current location"
                 >
                   <i className="fa-solid fa-crosshairs text-indigo-500 text-xs" />
@@ -387,7 +387,7 @@ export const ExplorePage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isAiSearching}
-                className="bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white font-medium text-sm px-6 py-3 rounded-xl transition flex items-center justify-center gap-2 shrink-0 disabled:opacity-60 shadow-sm"
+                className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm px-6 py-3 rounded-xl transition flex items-center justify-center gap-2 shrink-0 disabled:opacity-60 shadow-sm"
               >
                 {isAiSearching ? (
                   <>
@@ -405,7 +405,7 @@ export const ExplorePage: React.FC = () => {
 
             {/* Popular Location Suggestions */}
             <div className="mt-3.5 px-2 flex items-center gap-2 text-xs flex-wrap">
-              <span className="text-slate-500 dark:text-slate-400 font-medium shrink-0">
+              <span className="text-slate-500 font-medium shrink-0">
                 Popular:
               </span>
               {quickHubs.map((hub, idx) => (
@@ -413,7 +413,7 @@ export const ExplorePage: React.FC = () => {
                   key={idx}
                   type="button"
                   onClick={() => handleSelectQuickHub(hub)}
-                  className="text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-300 font-medium transition py-0.5 px-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800/80"
+                  className="text-slate-600 hover:text-indigo-600 font-medium transition py-0.5 px-1.5 rounded hover:bg-slate-100"
                 >
                   {hub.label}
                 </button>
@@ -426,7 +426,7 @@ export const ExplorePage: React.FC = () => {
       {/* 2. MAIN EXPLORER: CATEGORIES, FILTERS & LISTINGS */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
         {/* Category Navigation Bar & Space Counter Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 mb-6 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 mb-6 border-b border-slate-200">
           {/* Category Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
             {categories.map((cat) => {
@@ -438,8 +438,8 @@ export const ExplorePage: React.FC = () => {
                   onClick={() => handleSelectCategory(cat.value)}
                   className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap flex items-center gap-2 ${
                     isSelected
-                      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70'
+                      ? 'bg-slate-900 text-white shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                   }`}
                 >
                   <i className={`fa-solid ${cat.icon} text-xs ${isSelected ? '' : cat.color || ''}`} />
@@ -450,12 +450,12 @@ export const ExplorePage: React.FC = () => {
           </div>
 
           {/* Results Count & Verified Telemetry Badge */}
-          <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 shrink-0 self-end md:self-auto">
-            <span className="font-medium text-slate-700 dark:text-slate-300">
+          <div className="flex items-center gap-3 text-xs text-slate-500 shrink-0 self-end md:self-auto">
+            <span className="font-medium text-slate-700">
               {displaySpaces.length} {t('explore.foundSpaces')}
             </span>
-            <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-            <span className="flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
+            <span className="w-1 h-1 rounded-full bg-slate-300" />
+            <span className="flex items-center gap-1 font-semibold text-emerald-600">
               <i className="fa-solid fa-shield-check" /> {t('common.verified')}
             </span>
           </div>
@@ -465,37 +465,37 @@ export const ExplorePage: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
           <div className="flex flex-wrap items-center gap-2.5">
             {/* Distance / Radius Select */}
-            <div className="flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-1.5 text-xs shadow-xs">
+            <div className="flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs shadow-xs">
               <i className="fa-solid fa-ruler-combined text-slate-400 text-xs" />
-              <span className="text-slate-500 dark:text-slate-400 font-medium">Distance:</span>
+              <span className="text-slate-500 font-medium">Distance:</span>
               <select
                 value={selectedRadius}
                 onChange={(e) => handleRadiusChange(e.target.value)}
-                className="bg-transparent border-none text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer pl-1 pr-2 py-0.5"
+                className="bg-transparent border-none text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer pl-1 pr-2 py-0.5"
               >
-                <option value="" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">{t('common.all')}</option>
-                <option value="1" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Within 1 km</option>
-                <option value="3" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Within 3 km</option>
-                <option value="5" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Within 5 km</option>
-                <option value="10" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Within 10 km</option>
+                <option value="" className="bg-white text-slate-900">{t('common.all')}</option>
+                <option value="1" className="bg-white text-slate-900">Within 1 km</option>
+                <option value="3" className="bg-white text-slate-900">Within 3 km</option>
+                <option value="5" className="bg-white text-slate-900">Within 5 km</option>
+                <option value="10" className="bg-white text-slate-900">Within 10 km</option>
               </select>
             </div>
 
             {/* Price Filter Select */}
-            <div className="flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-1.5 text-xs shadow-xs">
+            <div className="flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs shadow-xs">
               <i className="fa-solid fa-indian-rupee-sign text-slate-400 text-xs" />
-              <span className="text-slate-500 dark:text-slate-400 font-medium">Max Rate:</span>
+              <span className="text-slate-500 font-medium">Max Rate:</span>
               <select
                 value={selectedMaxPrice}
                 onChange={(e) => handleMaxPriceChange(e.target.value)}
-                className="bg-transparent border-none text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer pl-1 pr-2 py-0.5"
+                className="bg-transparent border-none text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer pl-1 pr-2 py-0.5"
               >
-                <option value="" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">{t('common.all')}</option>
-                <option value="60" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">{formatCurrency(60)}/hr</option>
-                <option value="80" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">{formatCurrency(80)}/hr</option>
-                <option value="100" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">{formatCurrency(100)}/hr</option>
-                <option value="150" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">{formatCurrency(150)}/hr</option>
-                <option value="200" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">{formatCurrency(200)}/hr</option>
+                <option value="" className="bg-white text-slate-900">{t('common.all')}</option>
+                <option value="60" className="bg-white text-slate-900">{formatCurrency(60)}/hr</option>
+                <option value="80" className="bg-white text-slate-900">{formatCurrency(80)}/hr</option>
+                <option value="100" className="bg-white text-slate-900">{formatCurrency(100)}/hr</option>
+                <option value="150" className="bg-white text-slate-900">{formatCurrency(150)}/hr</option>
+                <option value="200" className="bg-white text-slate-900">{formatCurrency(200)}/hr</option>
               </select>
             </div>
           </div>
@@ -505,7 +505,7 @@ export const ExplorePage: React.FC = () => {
             <button
               type="button"
               onClick={resetAllFilters}
-              className="text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 flex items-center gap-1.5 py-1 px-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 transition"
+              className="text-xs font-medium text-slate-600 hover:text-rose-600 flex items-center gap-1.5 py-1 px-2.5 rounded-lg hover:bg-slate-100 transition"
             >
               <i className="fa-solid fa-rotate-left text-[11px]" />
               <span>{t('common.reset') || 'Reset filters'}</span>
@@ -515,14 +515,14 @@ export const ExplorePage: React.FC = () => {
 
         {/* AI Matching Banner */}
         {aiMatchActive && (
-          <div className="mb-6 p-4 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 flex items-center justify-between gap-4">
+          <div className="mb-6 p-4 rounded-xl bg-indigo-50/80 border border-indigo-200 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-indigo-600/10 dark:bg-indigo-600/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-indigo-600/10 text-indigo-600 flex items-center justify-center shrink-0">
                 <i className="fa-solid fa-wand-magic-sparkles text-sm" />
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t('explore.aiMatchLabel')}</h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400">
+                <h3 className="text-sm font-semibold text-slate-900">{t('explore.aiMatchLabel')}</h3>
+                <p className="text-xs text-slate-600">
                   {searchSummary || t('explore.aiMatchSubtitle')}
                 </p>
               </div>
@@ -535,7 +535,7 @@ export const ExplorePage: React.FC = () => {
                 setSearchSummary('');
                 fetchSpaces();
               }}
-              className="text-xs text-indigo-700 dark:text-indigo-300 hover:text-indigo-900 dark:hover:text-white font-medium px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800/80 shrink-0 shadow-xs"
+              className="text-xs text-indigo-700 hover:text-indigo-900 font-medium px-3 py-1.5 rounded-lg bg-white border border-indigo-200 shrink-0 shadow-xs"
             >
               {t('explore.clearAllFilters')}
             </button>
@@ -546,12 +546,12 @@ export const ExplorePage: React.FC = () => {
         {loading ? (
           <SpaceCardGridSkeleton count={6} />
         ) : displaySpaces.length === 0 ? (
-          <div className="py-20 text-center bg-white dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 max-w-lg mx-auto">
-            <div className="w-14 h-14 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-4 text-2xl text-slate-400">
+          <div className="py-20 text-center bg-white rounded-2xl border border-slate-200 p-8 max-w-lg mx-auto">
+            <div className="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4 text-2xl text-slate-400">
               <i className="fa-solid fa-magnifying-glass text-xl" />
             </div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">{t('explore.noSpacesFoundTitle')}</h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mb-6 max-w-sm mx-auto">
+            <h3 className="text-lg font-bold text-slate-900 mb-2">{t('explore.noSpacesFoundTitle')}</h3>
+            <p className="text-xs text-slate-600 mb-6 max-w-sm mx-auto">
               {t('explore.noSpacesFoundDesc')}
             </p>
             <button
@@ -575,14 +575,14 @@ export const ExplorePage: React.FC = () => {
 
             {/* Incremental Loading / Pagination Control */}
             {displaySpaces.length > visibleSpaces.length && (
-              <div className="mt-12 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center gap-3">
-                <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+              <div className="mt-12 pt-6 border-t border-slate-200 flex flex-col items-center justify-center gap-3">
+                <div className="text-xs text-slate-500 font-medium">
                   {t('explore.showingSpaces', { count: visibleSpaces.length })}
                 </div>
                 <button
                   type="button"
                   onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                  className="px-6 py-2.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-semibold border border-slate-300 dark:border-slate-700 transition shadow-xs flex items-center gap-2"
+                  className="px-6 py-2.5 rounded-lg bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold border border-slate-300 transition shadow-xs flex items-center gap-2"
                 >
                   <i className="fa-solid fa-chevron-down text-xs text-indigo-500" />
                   <span>{t('common.viewMore')}</span>

@@ -31,7 +31,7 @@ export const RevealHeading: React.FC<RevealHeadingProps> = ({
   duration = 850,
   triggerOnScroll = false,
   gradientFromIndex = -1,
-  gradientClassName = 'text-transparent bg-clip-text bg-gradient-to-r from-[#0B3D91] via-[#1E40AF] to-[#3BA7F2] dark:from-cyan-400 dark:via-indigo-300 dark:to-violet-400',
+  gradientClassName = 'text-transparent bg-clip-text bg-gradient-to-r from-[#0B3D91] via-[#1E40AF] to-[#3BA7F2]',
   onComplete,
   prefersReducedMotion = false,
 }) => {

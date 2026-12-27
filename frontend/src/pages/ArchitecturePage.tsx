@@ -10,10 +10,8 @@ import {
   Linkedin,
   ExternalLink,
 } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
 import { TEAM_MEMBERS, ACCENT_TOKENS } from './architect/teamData';
 import { TeamMember } from './architect/types';
-import { ArchitectLoader } from './architect/ArchitectLoader';
 import { RevealHeading } from './architect/RevealHeading';
 import { ArchitectCard } from './architect/ArchitectCard';
 import { useI18n } from '../i18n/I18nContext';
@@ -22,12 +20,8 @@ import './ArchitecturePage.css';
 export const ArchitecturePage: React.FC = () => {
   const navigate = useNavigate();
   const { t } = useI18n();
-  const { theme } = useTheme();
-  const isLight = theme === 'light';
 
   // State Management
-  // Loader plays every time page is refreshed (F5/Ctrl+R). Zero localStorage/session suppression.
-  const [loaderComplete, setLoaderComplete] = useState<boolean>(false);
   const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
   const [activeModalMember, setActiveModalMember] = useState<TeamMember | null>(null);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -106,10 +100,6 @@ export const ArchitecturePage: React.FC = () => {
     };
   }, [activeModalMember]);
 
-  const handleLoaderFinish = useCallback(() => {
-    setLoaderComplete(true);
-  }, []);
-
   const handleCopyEmail = useCallback((email: string, id: string) => {
     navigator.clipboard.writeText(email);
     setCopiedEmail(id);
@@ -119,32 +109,22 @@ export const ArchitecturePage: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen ag-blueprint-grid bg-[#E8F6FF] dark:bg-[#020617] text-slate-800 dark:text-slate-100 flex flex-col antialiased selection:bg-[#0B3D91] selection:text-white dark:selection:bg-indigo-500 font-sans transition-colors duration-300 relative">
+    <div className="min-h-screen ag-blueprint-grid bg-[#E8F6FF] text-slate-800 flex flex-col antialiased selection:bg-[#0B3D91] selection:text-white font-sans transition-colors duration-300 relative">
       {/* =========================================================================
-          1. CINEMATIC SPACELOOP WORDMARK LOADER (Triggers on refresh, no suppression)
+          1. NAVIGATION & ARCHITECTURAL DIRECTORY HUD
           ========================================================================= */}
-      {!loaderComplete && (
-        <ArchitectLoader
-          onComplete={handleLoaderFinish}
-          prefersReducedMotion={prefersReducedMotion}
-        />
-      )}
-
-      {/* =========================================================================
-          2. NAVIGATION & ARCHITECTURAL DIRECTORY HUD
-          ========================================================================= */}
-      <header className="border-b border-[#D0E6F7] dark:border-white/[0.08] bg-white/85 dark:bg-[#0F172A]/75 backdrop-blur-xl sticky top-0 z-30 transition-all duration-200 shadow-xs">
+      <header className="border-b border-[#D0E6F7] bg-white/85 backdrop-blur-xl sticky top-0 z-30 transition-all duration-200 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             {/* Return to SpaceLoop Home */}
             <button
               type="button"
               onClick={() => navigate('/')}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white hover:bg-[#F0F8FF] text-slate-700 hover:text-[#0B3D91] border border-[#D0E6F7] dark:bg-slate-800/90 dark:hover:bg-slate-750 text-xs font-semibold dark:text-slate-300 dark:hover:text-white dark:border-white/10 transition shadow-2xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0B3D91]"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white hover:bg-[#F0F8FF] text-slate-700 hover:text-[#0B3D91] border border-[#D0E6F7] text-xs font-semibold transition shadow-2xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0B3D91]"
               title={t('spaceDetail.backToExplore')}
               aria-label={t('spaceDetail.backToExplore')}
             >
-              <ArrowLeft className="w-3.5 h-3.5 text-[#0B3D91] dark:text-indigo-400" />
+              <ArrowLeft className="w-3.5 h-3.5 text-[#0B3D91]" />
               <span>{t('spaceDetail.backToExplore')}</span>
             </button>
           </div>
@@ -153,14 +133,14 @@ export const ArchitecturePage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/explore')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0B3D91]/10 hover:bg-[#0B3D91]/20 text-[#0B3D91] border border-[#0B3D91]/30 dark:bg-indigo-500/15 dark:hover:bg-indigo-500/25 dark:text-indigo-300 dark:border-indigo-500/30 text-xs font-semibold transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0B3D91]"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0B3D91]/10 hover:bg-[#0B3D91]/20 text-[#0B3D91] border border-[#0B3D91]/30 text-xs font-semibold transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0B3D91]"
               title={t('nav.explore')}
             >
               <Compass className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{t('nav.explore')}</span>
             </button>
 
-            <span className="text-[10px] uppercase font-mono font-bold tracking-widest px-2.5 py-1 rounded-full bg-white dark:bg-slate-800/90 text-[#0B3D91] dark:text-slate-300 border border-[#D0E6F7] dark:border-white/10 shadow-2xs">
+            <span className="text-[10px] uppercase font-mono font-bold tracking-widest px-2.5 py-1 rounded-full bg-white text-[#0B3D91] border border-[#D0E6F7] shadow-2xs">
               {t('architect.badge')}
             </span>
           </div>
@@ -170,10 +150,10 @@ export const ArchitecturePage: React.FC = () => {
       {/* =========================================================================
           3. ANTIGRAVITY HERO WITH LETTER-BY-LETTER REVEAL (Section 2, 3, 5, 10, 11)
           ========================================================================= */}
-      <section className="relative overflow-hidden pt-16 pb-20 md:pt-24 md:pb-28 border-b border-[#D0E6F7] dark:border-white/[0.08] bg-gradient-to-b from-[#E8F6FF] via-[#F0F8FF]/80 to-white dark:from-[#020617] dark:via-[#0B132B]/50 dark:to-[#020617] transition-colors duration-300">
+      <section className="relative overflow-hidden pt-16 pb-20 md:pt-24 md:pb-28 border-b border-[#D0E6F7] bg-gradient-to-b from-[#E8F6FF] via-[#F0F8FF]/80 to-white transition-colors duration-300">
         {/* Layered Architectural Ambient Lighting & Parallax Mesh */}
         <div
-          className="absolute -top-32 left-1/2 -translate-x-1/2 w-[720px] h-[360px] bg-[#3BA7F2]/25 dark:bg-indigo-600/20 blur-[130px] rounded-full pointer-events-none transition-transform duration-300 ease-out will-change-transform ag-ambient-float-1"
+          className="absolute -top-32 left-1/2 -translate-x-1/2 w-[720px] h-[360px] bg-[#3BA7F2]/25 blur-[130px] rounded-full pointer-events-none transition-transform duration-300 ease-out will-change-transform ag-ambient-float-1"
           style={{
             transform: prefersReducedMotion
               ? 'translate3d(-50%, 0, 0)'
@@ -181,7 +161,7 @@ export const ArchitecturePage: React.FC = () => {
           }}
         />
         <div
-          className="absolute top-20 right-10 w-[420px] h-[420px] bg-[#7FE7D6]/30 dark:bg-cyan-600/15 blur-[130px] rounded-full pointer-events-none transition-transform duration-300 ease-out will-change-transform ag-ambient-float-2"
+          className="absolute top-20 right-10 w-[420px] h-[420px] bg-[#7FE7D6]/30 blur-[130px] rounded-full pointer-events-none transition-transform duration-300 ease-out will-change-transform ag-ambient-float-2"
           style={{
             transform: prefersReducedMotion
               ? 'translate3d(0, 0, 0)'
@@ -196,41 +176,41 @@ export const ArchitecturePage: React.FC = () => {
               <RevealHeading
                 text={t('architect.heroTitle')}
                 as="h1"
-                className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.1] font-display"
-                delay={loaderComplete ? 50 : 1900}
+                className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-slate-900 leading-[1.1] font-display"
+                delay={50}
                 duration={900}
                 gradientFromIndex={27} // Starts gradient at "SpaceLoop", keeping "Behind" black/dark
-                gradientClassName="text-transparent bg-clip-text bg-gradient-to-r from-[#0B3D91] via-[#1E40AF] to-[#3BA7F2] dark:from-cyan-400 dark:via-indigo-300 dark:to-violet-400"
+                gradientClassName="text-transparent bg-clip-text bg-gradient-to-r from-[#0B3D91] via-[#1E40AF] to-[#3BA7F2]"
                 prefersReducedMotion={prefersReducedMotion}
               />
             </div>
 
             {/* Supporting Content */}
-            <p className="mt-4 text-lg sm:text-2xl text-slate-800 dark:text-slate-100 font-display italic font-semibold tracking-tight max-w-3xl leading-relaxed">
+            <p className="mt-4 text-lg sm:text-2xl text-slate-800 font-display italic font-semibold tracking-tight max-w-3xl leading-relaxed">
               {t('architect.heroQuote')}
             </p>
 
-            <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed font-normal">
+            <p className="mt-3 text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed font-normal">
               {t('architect.heroDesc')}
             </p>
 
             {/* Architectural Telemetry Matrix */}
             <div className="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 w-full max-w-3xl">
-              <div className="p-3.5 rounded-2xl bg-white/80 dark:bg-slate-900/50 border border-[#D0E6F7] dark:border-white/[0.08] backdrop-blur-md shadow-2xs">
-                <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-widest">{t('architect.telemetryProtocol')}</div>
-                <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-1">{t('architect.telemetryProtocolVal')}</div>
+              <div className="p-3.5 rounded-2xl bg-white/80 border border-[#D0E6F7] backdrop-blur-md shadow-2xs">
+                <div className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">{t('architect.telemetryProtocol')}</div>
+                <div className="text-xs sm:text-sm font-bold text-slate-900 mt-1">{t('architect.telemetryProtocolVal')}</div>
               </div>
-              <div className="p-3.5 rounded-2xl bg-white/80 dark:bg-slate-900/50 border border-[#D0E6F7] dark:border-white/[0.08] backdrop-blur-md shadow-2xs">
-                <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-widest">{t('architect.telemetryAi')}</div>
-                <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-1">{t('architect.telemetryAiVal')}</div>
+              <div className="p-3.5 rounded-2xl bg-white/80 border border-[#D0E6F7] backdrop-blur-md shadow-2xs">
+                <div className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">{t('architect.telemetryAi')}</div>
+                <div className="text-xs sm:text-sm font-bold text-slate-900 mt-1">{t('architect.telemetryAiVal')}</div>
               </div>
-              <div className="p-3.5 rounded-2xl bg-white/80 dark:bg-slate-900/50 border border-[#D0E6F7] dark:border-white/[0.08] backdrop-blur-md shadow-2xs">
-                <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-widest">{t('architect.telemetrySovereignty')}</div>
-                <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-1">{t('architect.telemetrySovereigntyVal')}</div>
+              <div className="p-3.5 rounded-2xl bg-white/80 border border-[#D0E6F7] backdrop-blur-md shadow-2xs">
+                <div className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">{t('architect.telemetrySovereignty')}</div>
+                <div className="text-xs sm:text-sm font-bold text-slate-900 mt-1">{t('architect.telemetrySovereigntyVal')}</div>
               </div>
-              <div className="p-3.5 rounded-2xl bg-white/80 dark:bg-slate-900/50 border border-[#D0E6F7] dark:border-white/[0.08] backdrop-blur-md shadow-2xs">
-                <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-widest">{t('architect.telemetryEscrow')}</div>
-                <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-1">{t('architect.telemetryEscrowVal')}</div>
+              <div className="p-3.5 rounded-2xl bg-white/80 border border-[#D0E6F7] backdrop-blur-md shadow-2xs">
+                <div className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">{t('architect.telemetryEscrow')}</div>
+                <div className="text-xs sm:text-sm font-bold text-slate-900 mt-1">{t('architect.telemetryEscrowVal')}</div>
               </div>
             </div>
           </div>
@@ -243,14 +223,14 @@ export const ArchitecturePage: React.FC = () => {
       {/* =========================================================================
           4. ARCHITECT PROFILES SECTION (Section 6, 7, 8, 9, 10, 11)
           ========================================================================= */}
-      <main className="relative z-10 w-full pt-14 pb-20 sm:pt-20 sm:pb-28 lg:pt-24 lg:pb-32 border-b border-[#D0E6F7] dark:border-white/[0.08]">
+      <main className="relative z-10 w-full pt-14 pb-20 sm:pt-20 sm:pb-28 lg:pt-24 lg:pb-32 border-b border-[#D0E6F7]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Header with Reusable RevealHeading (Section 10 & 16) */}
           <div className="mb-12 sm:mb-16">
             <RevealHeading
               text={t('architect.coreArchitectsTitle')}
               as="h2"
-              className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight font-display"
+              className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight font-display"
               triggerOnScroll={true}
               duration={750}
               gradientFromIndex={12}
@@ -265,7 +245,6 @@ export const ArchitecturePage: React.FC = () => {
                 key={member.id}
                 member={member}
                 accent={ACCENT_TOKENS[member.accent]}
-                isLight={isLight}
                 onInspect={() => setActiveModalMember(member)}
                 onCopyEmail={handleCopyEmail}
                 isCopied={copiedEmail === member.id}
@@ -292,29 +271,29 @@ export const ArchitecturePage: React.FC = () => {
           onClick={() => setActiveModalMember(null)}
         >
           <div
-            className="relative w-full max-w-3xl rounded-3xl bg-white/95 dark:bg-[#0F172A]/95 border border-[#D0E6F7] dark:border-white/10 shadow-2xl p-6 sm:p-10 my-8 backdrop-blur-2xl transition-all duration-300"
+            className="relative w-full max-w-3xl rounded-3xl bg-white/95 border border-[#D0E6F7] shadow-2xl p-6 sm:p-10 my-8 backdrop-blur-2xl transition-all duration-300"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Corner Crosshairs */}
-            <div className="ag-crosshair top-3 left-3 text-[#0B3D91] dark:text-cyan-400" />
-            <div className="ag-crosshair top-3 right-3 text-[#0B3D91] dark:text-cyan-400" />
-            <div className="ag-crosshair bottom-3 left-3 text-[#0B3D91] dark:text-cyan-400" />
-            <div className="ag-crosshair bottom-3 right-3 text-[#0B3D91] dark:text-cyan-400" />
+            <div className="ag-crosshair top-3 left-3 text-[#0B3D91]" />
+            <div className="ag-crosshair top-3 right-3 text-[#0B3D91]" />
+            <div className="ag-crosshair bottom-3 left-3 text-[#0B3D91]" />
+            <div className="ag-crosshair bottom-3 right-3 text-[#0B3D91]" />
 
             {/* Modal Header Bar */}
-            <div className="flex items-center justify-between gap-4 pb-6 border-b border-[#D0E6F7] dark:border-white/10 mb-6">
+            <div className="flex items-center justify-between gap-4 pb-6 border-b border-[#D0E6F7] mb-6">
               <div className="flex items-center gap-2.5">
-                <span className="text-[10px] font-mono font-bold uppercase px-2.5 py-1 rounded-md bg-[#0B3D91]/10 text-[#0B3D91] dark:bg-cyan-500/10 dark:text-cyan-300 border border-[#0B3D91]/20 dark:border-cyan-500/30">
+                <span className="text-[10px] font-mono font-bold uppercase px-2.5 py-1 rounded-md bg-[#0B3D91]/10 text-[#0B3D91] border border-[#0B3D91]/20">
                   {t('architect.slot')} // {activeModalMember.badgeNumber}
                 </span>
-                <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                <span className="text-xs font-mono text-slate-500">
                   {t('architect.subsystemSpec')}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveModalMember(null)}
-                className="w-9 h-9 rounded-xl flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0B3D91]"
+                className="w-9 h-9 rounded-xl flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0B3D91]"
                 aria-label="Close architecture inspection modal"
               >
                 <X className="w-5 h-5" />
@@ -323,7 +302,7 @@ export const ArchitecturePage: React.FC = () => {
 
             {/* Member Profile Banner */}
             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 mb-8">
-              <div className="w-28 h-35 shrink-0 rounded-2xl overflow-hidden border border-[#D0E6F7] dark:border-white/10 shadow-md bg-slate-100 dark:bg-slate-800">
+              <div className="w-28 h-35 shrink-0 rounded-2xl overflow-hidden border border-[#D0E6F7] shadow-md bg-slate-100">
                 <img
                   src={activeModalMember.photoUrl}
                   alt={activeModalMember.name}
@@ -332,62 +311,62 @@ export const ArchitecturePage: React.FC = () => {
               </div>
 
               <div className="text-center sm:text-left flex-1">
-                <h3 id={`modal-title-${activeModalMember.id}`} className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white font-display">
+                <h3 id={`modal-title-${activeModalMember.id}`} className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-display">
                   {activeModalMember.name}
                 </h3>
-                <div className="mt-1 text-sm font-semibold text-[#0B3D91] dark:text-cyan-400">
+                <div className="mt-1 text-sm font-semibold text-[#0B3D91]">
                   {activeModalMember.role}
                 </div>
-                <div className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-1">
+                <div className="text-xs font-mono text-slate-500 mt-1">
                   {t('architect.domainLabel')} {activeModalMember.domain}
                 </div>
-                <p className="mt-3 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                <p className="mt-3 text-sm text-slate-700 leading-relaxed">
                   {activeModalMember.intro}
                 </p>
               </div>
             </div>
 
             {/* Subsystem Deep Dive */}
-            <div className="p-5 sm:p-6 rounded-2xl bg-[#F0F8FF] dark:bg-slate-950/60 border border-[#D0E6F7] dark:border-white/10 mb-8 ag-subsystem-box">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#D0E6F7] dark:border-slate-800 mb-4">
+            <div className="p-5 sm:p-6 rounded-2xl bg-[#F0F8FF] border border-[#D0E6F7] mb-8 ag-subsystem-box">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#D0E6F7] mb-4">
                 <div className="flex items-center gap-2.5">
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-[#D0E6F7] dark:border-slate-700">
+                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-white text-slate-700 border border-[#D0E6F7]">
                     {activeModalMember.subsystem.codename}
                   </span>
                   <div>
-                    <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-widest">
+                    <div className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">
                       {t('architect.primarySubsystem')}
                     </div>
-                    <div className="text-base font-bold text-slate-900 dark:text-white">
+                    <div className="text-base font-bold text-slate-900">
                       {activeModalMember.subsystem.title}
                     </div>
                   </div>
                 </div>
-                <div className="px-3 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-[#D0E6F7] dark:border-slate-700 text-xs font-mono font-bold text-[#0B3D91] dark:text-cyan-300">
+                <div className="px-3 py-1.5 rounded-full bg-white border border-[#D0E6F7] text-xs font-mono font-bold text-[#0B3D91]">
                   {activeModalMember.subsystem.metric.label}: <span className="font-extrabold">{activeModalMember.subsystem.metric.value}</span>
                 </div>
               </div>
 
-              <div className="text-xs font-mono font-bold uppercase text-slate-600 dark:text-slate-400 mb-2">
+              <div className="text-xs font-mono font-bold uppercase text-slate-600 mb-2">
                 {t('architect.archCapabilities')}
               </div>
               <ul className="space-y-2 mb-5">
                 {activeModalMember.subsystem.highlights.map((h, i) => (
-                  <li key={i} className="flex items-start gap-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <li key={i} className="flex items-start gap-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
                     <Check className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
                     <span>{h}</span>
                   </li>
                 ))}
               </ul>
 
-              <div className="text-xs font-mono font-bold uppercase text-slate-600 dark:text-slate-400 mb-2">
+              <div className="text-xs font-mono font-bold uppercase text-slate-600 mb-2">
                 {t('architect.techStack')}
               </div>
               <div className="flex flex-wrap gap-2">
                 {activeModalMember.subsystem.techStack.map((tech, i) => (
                   <span
                     key={i}
-                    className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-[#D0E6F7] dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-mono shadow-2xs"
+                    className="px-2.5 py-1 rounded-lg bg-white border border-[#D0E6F7] text-slate-700 text-xs font-mono shadow-2xs"
                   >
                     {tech}
                   </span>
@@ -396,11 +375,11 @@ export const ArchitecturePage: React.FC = () => {
             </div>
 
             {/* Direct Contact Actions */}
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#D0E6F7] dark:border-white/10">
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#D0E6F7]">
               <div className="flex items-center gap-3">
                 <a
                   href={`mailto:${activeModalMember.email}`}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B3D91] hover:bg-[#082C6B] text-white dark:bg-indigo-600 dark:hover:bg-indigo-500 text-xs font-semibold transition shadow-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0B3D91]"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B3D91] hover:bg-[#082C6B] text-white text-xs font-semibold transition shadow-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0B3D91]"
                 >
                   <Mail className="w-4 h-4" />
                   <span>{t('architect.sendDirectEmail')}</span>
@@ -410,7 +389,7 @@ export const ArchitecturePage: React.FC = () => {
                   href={activeModalMember.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-[#D0E6F7] hover:border-[#0A66C2] dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-white/10 dark:text-white text-xs font-semibold transition shadow-2xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0B3D91]"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-[#D0E6F7] hover:border-[#0A66C2] text-xs font-semibold transition shadow-2xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0B3D91]"
                 >
                   <Linkedin className="w-4 h-4 text-[#0A66C2]" />
                   <span>{t('architect.linkedInProfile')}</span>
@@ -421,7 +400,7 @@ export const ArchitecturePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveModalMember(null)}
-                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition"
+                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
               >
                 {t('architect.closeInspector')}
               </button>
@@ -433,9 +412,9 @@ export const ArchitecturePage: React.FC = () => {
       {/* =========================================================================
           6. CLOSING HACKATHON FINALE & RETURN NAVIGATION
           ========================================================================= */}
-      <footer className="py-16 sm:py-24 bg-gradient-to-b from-[#E8F6FF] via-[#F0F8FF] to-white dark:from-[#020617] dark:via-[#0F172A] dark:to-[#020617] relative transition-colors duration-300">
+      <footer className="py-16 sm:py-24 bg-gradient-to-b from-[#E8F6FF] via-[#F0F8FF] to-white relative transition-colors duration-300">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0B3D91]/10 border border-[#0B3D91]/25 text-[#0B3D91] dark:bg-cyan-500/10 dark:border-cyan-500/25 dark:text-cyan-300 text-xs font-mono font-bold mb-4 shadow-2xs">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0B3D91]/10 border border-[#0B3D91]/25 text-[#0B3D91] text-xs font-mono font-bold mb-4 shadow-2xs">
             <Activity className="w-3.5 h-3.5" />
             <span className="uppercase tracking-wider">{t('architect.finaleBadge')}</span>
           </div>
@@ -444,7 +423,7 @@ export const ArchitecturePage: React.FC = () => {
             <RevealHeading
               text={t('architect.finaleTitle')}
               as="h2"
-              className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight font-display"
+              className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight font-display"
               triggerOnScroll={true}
               duration={800}
               gradientFromIndex={-1}
@@ -452,7 +431,7 @@ export const ArchitecturePage: React.FC = () => {
             />
           </div>
 
-          <p className="mt-4 text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
+          <p className="mt-4 text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
             {t('architect.finaleDesc')}
           </p>
 
@@ -460,7 +439,7 @@ export const ArchitecturePage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/explore')}
-              className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-[#0B3D91] hover:bg-[#072C6B] dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white font-bold text-xs shadow-lg shadow-[#0B3D91]/25 dark:shadow-indigo-600/30 transition flex items-center justify-center gap-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0B3D91]"
+              className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-[#0B3D91] hover:bg-[#072C6B] text-white font-bold text-xs shadow-lg shadow-[#0B3D91]/25 transition flex items-center justify-center gap-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0B3D91]"
             >
               <Compass className="w-4 h-4" />
               <span>{t('architect.exploreMarketplace')}</span>
@@ -469,7 +448,7 @@ export const ArchitecturePage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/')}
-              className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-white hover:bg-[#F0F8FF] text-slate-800 hover:text-[#0B3D91] border border-[#D0E6F7] dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-200 dark:border-white/10 font-bold text-xs transition shadow-2xs flex items-center justify-center gap-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0B3D91]"
+              className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-white hover:bg-[#F0F8FF] text-slate-800 hover:text-[#0B3D91] border border-[#D0E6F7] font-bold text-xs transition shadow-2xs flex items-center justify-center gap-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0B3D91]"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>{t('architect.returnHome')}</span>

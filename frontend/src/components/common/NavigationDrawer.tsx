@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { User } from '../../types';
 import { logoutUser } from '../../services/auth';
-import { useTheme } from '../../context/ThemeContext';
 import { useTranslation } from '../../i18n';
 import { LanguageSelector } from './LanguageSelector';
 
@@ -93,7 +92,6 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { theme, toggleTheme } = useTheme();
   const { t } = useTranslation();
 
   // Drawer geometry and drag state
@@ -370,92 +368,92 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
       label: 'Host Overview',
       subtitle: 'Space status, telemetry & schedule',
       icon: 'fa-solid fa-gauge-high',
-      iconColor: 'text-amber-500 dark:text-amber-400',
-      iconBg: 'bg-amber-500/10 dark:bg-amber-500/15',
+      iconColor: 'text-amber-500',
+      iconBg: 'bg-amber-500/10',
     },
     {
       path: '/host/spaces',
       label: 'My Spaces',
       subtitle: 'Manage listed inventory & trust scores',
       icon: 'fa-solid fa-building',
-      iconColor: 'text-amber-500 dark:text-amber-400',
-      iconBg: 'bg-amber-500/10 dark:bg-amber-500/15',
+      iconColor: 'text-amber-500',
+      iconBg: 'bg-amber-500/10',
     },
     {
       path: '/host/spaces/create',
       label: 'Create Space',
       subtitle: 'Step-by-step space onboarding wizard',
       icon: 'fa-solid fa-plus-circle',
-      iconColor: 'text-emerald-500 dark:text-emerald-400',
-      iconBg: 'bg-emerald-500/10 dark:bg-emerald-500/15',
+      iconColor: 'text-emerald-500',
+      iconBg: 'bg-emerald-500/10',
       badge: 'List',
-      badgeStyle: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
+      badgeStyle: 'bg-emerald-500/10 text-emerald-700 border-emerald-500/25',
     },
     {
       path: '/host/bookings',
       label: 'Bookings & Lifecycle',
       subtitle: 'Reservations, check-ins & micro-leases',
       icon: 'fa-solid fa-calendar-check',
-      iconColor: 'text-sky-500 dark:text-sky-400',
-      iconBg: 'bg-sky-500/10 dark:bg-sky-500/15',
+      iconColor: 'text-sky-500',
+      iconBg: 'bg-sky-500/10',
     },
     {
       path: '/host/live-sessions',
       label: 'Live Sessions',
       subtitle: 'Active session radar & occupancy HUD',
       icon: 'fa-solid fa-satellite-dish',
-      iconColor: 'text-emerald-500 dark:text-emerald-400',
-      iconBg: 'bg-emerald-500/10 dark:bg-emerald-500/15',
+      iconColor: 'text-emerald-500',
+      iconBg: 'bg-emerald-500/10',
       badge: 'Live',
-      badgeStyle: 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+      badgeStyle: 'bg-emerald-500/20 text-emerald-700 border-emerald-500/30',
     },
     {
       path: '/host/calendar',
       label: 'Availability Calendar',
       subtitle: 'Slot manager & cooling buffers',
       icon: 'fa-solid fa-calendar-days',
-      iconColor: 'text-indigo-500 dark:text-indigo-400',
-      iconBg: 'bg-indigo-500/10 dark:bg-indigo-500/15',
+      iconColor: 'text-indigo-500',
+      iconBg: 'bg-indigo-500/10',
     },
     {
       path: '/host/verification',
       label: 'Space Verification',
       subtitle: 'Discom electricity CA & DigiLocker Aadhaar',
       icon: 'fa-solid fa-shield-halved',
-      iconColor: 'text-emerald-500 dark:text-emerald-400',
-      iconBg: 'bg-emerald-500/10 dark:bg-emerald-500/15',
+      iconColor: 'text-emerald-500',
+      iconBg: 'bg-emerald-500/10',
     },
     {
       path: '/host/access',
       label: 'Access & Security',
       subtitle: '50m perimeter & keybox credentials',
       icon: 'fa-solid fa-key',
-      iconColor: 'text-amber-500 dark:text-amber-400',
-      iconBg: 'bg-amber-500/10 dark:bg-amber-500/15',
+      iconColor: 'text-amber-500',
+      iconBg: 'bg-amber-500/10',
     },
     {
       path: '/host/escrow',
       label: 'Condition & Escrow',
       subtitle: 'Computer vision delta & ₹100 deposit release',
       icon: 'fa-solid fa-vault',
-      iconColor: 'text-amber-500 dark:text-amber-400',
-      iconBg: 'bg-amber-500/10 dark:bg-amber-500/15',
+      iconColor: 'text-amber-500',
+      iconBg: 'bg-amber-500/10',
     },
     {
       path: '/host/analytics',
       label: 'Host Analytics',
       subtitle: 'Revenue, utilization & OTI metrics',
       icon: 'fa-solid fa-chart-line',
-      iconColor: 'text-indigo-500 dark:text-indigo-400',
-      iconBg: 'bg-indigo-500/10 dark:bg-indigo-500/15',
+      iconColor: 'text-indigo-500',
+      iconBg: 'bg-indigo-500/10',
     },
     {
       path: '/host/settings',
       label: 'Host Settings',
       subtitle: 'VPA payout, buffers & privacy controls',
       icon: 'fa-solid fa-gear',
-      iconColor: 'text-slate-500 dark:text-slate-400',
-      iconBg: 'bg-slate-500/10 dark:bg-slate-500/15',
+      iconColor: 'text-slate-500',
+      iconBg: 'bg-slate-500/10',
     },
   ];
 
@@ -477,7 +475,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
           title="Drag from edge to open menu"
           aria-hidden="true"
         >
-          <div className="absolute top-1/2 -translate-y-1/2 left-0.5 w-1 h-14 rounded-r-full bg-[#0B3D91]/30 dark:bg-indigo-500/30 opacity-0 hover:opacity-100 transition-opacity" />
+          <div className="absolute top-1/2 -translate-y-1/2 left-0.5 w-1 h-14 rounded-r-full bg-[#0B3D91]/30 opacity-0 hover:opacity-100 transition-opacity" />
         </div>
       )}
 
@@ -570,7 +568,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                   <div className="text-[11px] text-text-muted truncate font-mono">
                     {currentUser.email}
                   </div>
-                  <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1 mt-0.5">
+                  <div className="text-[10px] text-emerald-600 font-semibold flex items-center gap-1 mt-0.5">
                     <i className="fa-solid fa-circle-check text-[9px]" /> Verified
                   </div>
                 </div>
@@ -624,7 +622,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
             DRAWER NAVIGATION DIRECTORY (Bounded, Scaled & High-Contrast)
             ===================================================================== */}
         <nav className="flex-1 overflow-y-auto overscroll-contain px-3 sm:px-4 py-2 space-y-1 focus:outline-none">
-          <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-2 py-1">
+          <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 px-2 py-1">
             {isHostPortal ? 'Host Navigation' : 'Seeker Navigation'}
           </div>
 
@@ -690,30 +688,11 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
         </nav>
 
         {/* =====================================================================
-            DRAWER FOOTER UTILITIES (Theme, Language, Portal Switcher)
+            DRAWER FOOTER UTILITIES (Language, Portal Switcher)
             ===================================================================== */}
         <div className="p-3 sm:p-4 border-t border-border bg-surface-elevated space-y-2 shrink-0">
-          {/* Row 1: Theme & Language Bar */}
-          <div className="flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition shadow-2xs border bg-surface hover:bg-surface-elevated text-text-primary border-border"
-              title={theme === 'dark' ? 'Switch to Light Theme (Sunset Architectural)' : 'Switch to Dark Theme (Twilight Architectural)'}
-            >
-              {theme === 'dark' ? (
-                <>
-                  <span className="text-amber-400">☀️</span>
-                  <span>Light</span>
-                </>
-              ) : (
-                <>
-                  <span className="text-amber-500">🌙</span>
-                  <span>Dark</span>
-                </>
-              )}
-            </button>
-
+          {/* Row 1: Language Bar */}
+          <div className="flex items-center justify-end gap-2">
             <div className="shrink-0">
               <LanguageSelector dropUp={true} />
             </div>
@@ -733,14 +712,14 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
             <button
               type="button"
               onClick={() => handleNavigate('/host')}
-              className="w-full py-2.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-bold transition flex items-center justify-center gap-2 shadow-2xs"
+              className="w-full py-2.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 border border-amber-500/30 text-xs font-bold transition flex items-center justify-center gap-2 shadow-2xs"
             >
-              <i className="fa-solid fa-house-chimney-user text-amber-500 dark:text-amber-400" />
+              <i className="fa-solid fa-house-chimney-user text-amber-500" />
               <span>Launch Host Portal</span>
             </button>
           )}
 
-          <div className="text-[10px] text-center text-slate-500 dark:text-slate-400 font-mono">
+          <div className="text-[10px] text-center text-slate-500 font-mono">
             SpaceLoop • Section 52 Micro-Leasing
           </div>
         </div>

@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { User } from '../../types';
 import { logoutUser } from '../../services/auth';
-import { useTheme } from '../../context/ThemeContext';
 import { useTranslation } from '../../i18n';
 import { NavigationDrawer, HamburgerButton } from './NavigationDrawer';
 import { getHostNotifications } from '../../services/host';
@@ -31,7 +30,6 @@ export const Header: React.FC<HeaderProps> = ({
   const location = useLocation();
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [unreadNotifsCount, setUnreadNotifsCount] = useState(0);
-  const { theme, toggleTheme } = useTheme();
   const { t } = useTranslation();
 
   const isHostPortal =
@@ -107,31 +105,11 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={() => handleNav(isHostPortal ? '/host' : '/')}
-              className="flex items-center gap-2.5 group shrink-0 focus:outline-none"
+              className="flex items-center shrink-0 focus:outline-none"
             >
-              <div
-                className={`w-9 h-9 rounded-xl flex items-center justify-center shadow-lg transition duration-200 group-hover:scale-105 ${
-                  isHostPortal
-                    ? 'bg-gradient-to-tr from-amber-600 via-orange-600 to-amber-400 shadow-amber-500/25'
-                    : 'bg-primary text-white shadow-primary/25'
-                }`}
-              >
-                <i className="fa-solid fa-infinity text-white text-lg" />
-              </div>
-              <div className="text-left">
-                <span className="text-xl font-bold tracking-tight text-text-primary flex items-center gap-1.5">
-                  Space
-                  <span
-                    className={`text-transparent bg-clip-text ${
-                      isHostPortal
-                        ? 'bg-gradient-to-r from-amber-400 to-orange-400'
-                        : 'bg-gradient-to-r from-primary to-accent'
-                    }`}
-                  >
-                    Loop
-                  </span>
-                </span>
-              </div>
+              <span className="text-xl font-display font-bold tracking-tight text-text-primary">
+                SPACELOOP
+              </span>
             </button>
 
             {/* Compact Native Portal Mode Indicator */}
@@ -223,27 +201,6 @@ export const Header: React.FC<HeaderProps> = ({
                 </span>
               </button>
             )}
-
-            {/* Theme Switcher Button */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="inline-flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:px-3 sm:py-1.5 rounded-xl bg-surface-elevated hover:bg-surface text-text-secondary hover:text-text-primary border border-border text-xs font-bold transition shadow-sm shrink-0"
-              title={theme === 'dark' ? 'Switch to Light Theme (Sunset Architectural)' : 'Switch to Dark Theme (Twilight Architectural)'}
-              aria-label="Toggle Theme"
-            >
-              {theme === 'dark' ? (
-                <>
-                  <span className="text-amber-400">☀️</span>
-                  <span className="hidden sm:inline">Light</span>
-                </>
-              ) : (
-                <>
-                  <span className="text-amber-500">🌙</span>
-                  <span className="hidden sm:inline">Dark</span>
-                </>
-              )}
-            </button>
 
             {/* Switch to Seeker marketplace (Host mode only) */}
             {isHostPortal && (

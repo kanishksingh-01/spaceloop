@@ -1,0 +1,232 @@
+/* ==========================================================================
+   SpaceLoop Hero Introduction — Scoped 3000ms Cinematic Sequence
+   Scene 1 (0–1500ms):    Bottom-to-top clean background reveal
+   Scene 2 (1300–2100ms): SPACELOOP plain-text scale-up in sky centre
+   Scene 3 (2000–3000ms): "Your plans," (left) & "our space." (right) meet
+   Camera stays completely stationary. Zero decorative overlays or patterns.
+   ========================================================================== */
+
+.sl-hero {
+  position: relative;
+  width: 100%;
+  height: calc(100svh - 4rem);
+  min-height: 460px;
+  max-height: 860px;
+  overflow: hidden;
+  background-color: var(--color-bg, #fcfbfa);
+}
+
+.sl-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  user-select: none;
+  pointer-events: none;
+  display: block;
+}
+
+.sl-hero-content {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 29%;
+  transform: translateY(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 1rem;
+  pointer-events: none;
+}
+
+.sl-hero-brand {
+  margin: 0;
+  font-family: 'Montserrat', 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.9rem, 4.4vw, 3.8rem);
+  line-height: 1.05;
+  letter-spacing: 0.06em;
+  color: #191e2d;
+  text-transform: uppercase;
+  pointer-events: auto;
+  transform-origin: center center;
+}
+
+.sl-hero-tagline {
+  margin: clamp(0.45rem, 1.3vw, 1.15rem) 0 0;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 0.28em;
+  font-family: 'Great Vibes', cursive;
+  font-weight: 400;
+  font-size: clamp(1.65rem, 3.1vw, 2.75rem);
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: #312a28;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+.sl-hero-tagline-part {
+  display: inline-block;
+}
+
+/* --------------------------------------------------------------------------
+   Animated state (exact 3000ms overlapping sequence)
+   -------------------------------------------------------------------------- */
+.sl-hero--animate .sl-hero-bg {
+  clip-path: inset(100% 0 0 0);
+  animation: slHeroBgReveal 1500ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+  will-change: clip-path;
+}
+
+.sl-hero--animate .sl-hero-brand {
+  opacity: 0;
+  transform: scale(0.6);
+  animation: slHeroBrandReveal 800ms cubic-bezier(0.16, 1, 0.3, 1) 1300ms both;
+  will-change: transform, opacity;
+}
+
+.sl-hero--animate .sl-hero-tagline-left {
+  opacity: 0;
+  transform: translate3d(-3.5rem, 0, 0);
+  animation: slHeroSlideLeft 1000ms cubic-bezier(0.22, 1, 0.36, 1) 2000ms both;
+  will-change: transform, opacity;
+}
+
+.sl-hero--animate .sl-hero-tagline-right {
+  opacity: 0;
+  transform: translate3d(3.5rem, 0, 0);
+  animation: slHeroSlideRight 1000ms cubic-bezier(0.22, 1, 0.36, 1) 2000ms both;
+  will-change: transform, opacity;
+}
+
+@keyframes slHeroBgReveal {
+  0% {
+    clip-path: inset(100% 0 0 0);
+  }
+  100% {
+    clip-path: inset(0% 0 0 0);
+  }
+}
+
+@keyframes slHeroBrandReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes slHeroSlideLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(-3.5rem, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes slHeroSlideRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(3.5rem, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive adjustments (tablet & portrait mobile)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  .sl-hero {
+    max-height: 760px;
+  }
+  .sl-hero-content {
+    top: 30%;
+  }
+}
+
+@media (max-width: 640px) {
+  .sl-hero {
+    height: calc(100svh - 4rem);
+    min-height: 440px;
+    max-height: 680px;
+  }
+
+  .sl-hero-content {
+    top: 26%;
+  }
+
+  .sl-hero-brand {
+    font-size: clamp(1.75rem, 8.8vw, 2.5rem);
+    letter-spacing: 0.05em;
+  }
+
+  .sl-hero-tagline {
+    font-size: clamp(1.5rem, 7vw, 2.15rem);
+    margin-top: 0.45rem;
+  }
+
+  .sl-hero--animate .sl-hero-tagline-left {
+    transform: translate3d(-1.5rem, 0, 0);
+    animation-name: slHeroSlideLeftMobile;
+  }
+
+  .sl-hero--animate .sl-hero-tagline-right {
+    transform: translate3d(1.5rem, 0, 0);
+    animation-name: slHeroSlideRightMobile;
+  }
+}
+
+@keyframes slHeroSlideLeftMobile {
+  0% {
+    opacity: 0;
+    transform: translate3d(-1.5rem, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes slHeroSlideRightMobile {
+  0% {
+    opacity: 0;
+    transform: translate3d(1.5rem, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion: render final settled state immediately
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .sl-hero--animate .sl-hero-bg,
+  .sl-hero--animate .sl-hero-brand,
+  .sl-hero--animate .sl-hero-tagline-left,
+  .sl-hero--animate .sl-hero-tagline-right {
+    animation: none;
+    clip-path: inset(0% 0 0 0);
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+  }
+}

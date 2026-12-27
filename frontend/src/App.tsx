@@ -8,7 +8,6 @@ import { MobileNav } from './components/common/MobileNav';
 import { LoopBot } from './components/common/LoopBot';
 import { AuthModal } from './components/common/AuthModal';
 import { HostAuthModal } from './components/common/HostAuthModal';
-import { InitialLoadingScreen } from './components/common/InitialLoadingScreen';
 import { ScrollRestorationManager } from './components/common/ScrollRestorationManager';
 
 // Lazy-Loaded Page Components for optimized bundle chunking
@@ -46,11 +45,8 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { logoutUser, resendEmailVerification } from './services/auth';
 
 const PageLoadingFallback: React.FC = () => (
-  <div className="flex-1 flex items-center justify-center min-h-[50vh] p-8">
-    <div className="flex flex-col items-center gap-3">
-      <div className="w-8 h-8 rounded-full border-2 border-indigo-500 border-t-transparent animate-spin" />
-      <span className="text-xs font-medium text-slate-400">Loading SpaceLoop...</span>
-    </div>
+  <div className="flex-1 flex items-center justify-center min-h-[50vh] p-8" role="status" aria-label="Loading">
+    <div className="w-6 h-6 rounded-full border-2 border-primary border-t-transparent animate-spin" />
   </div>
 );
 
@@ -185,26 +181,11 @@ export const App: React.FC = () => {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [hostAuthModalOpen, setHostAuthModalOpen] = useState(false);
   const [initializing, setInitializing] = useState(true);
-  const [showLoadingScreen, setShowLoadingScreen] = useState(true);
-  const [loadingScreenFading, setLoadingScreenFading] = useState(false);
 
   useEffect(() => {
-    const startTime = Date.now();
-    let hasDismissed = false;
-
-    const dismissLoadingScreen = () => {
-      if (hasDismissed) return;
-      hasDismissed = true;
-      setLoadingScreenFading(true);
-      setTimeout(() => {
-        setShowLoadingScreen(false);
-      }, 700);
-    };
-
     // Absolute fallback ceiling: NEVER block user for more than 1.8 seconds regardless of network/API latency
     const fallbackTimer = setTimeout(() => {
       setInitializing(false);
-      dismissLoadingScreen();
     }, 1800);
 
     const initAuth = async () => {
@@ -221,11 +202,6 @@ export const App: React.FC = () => {
       } finally {
         setInitializing(false);
         clearTimeout(fallbackTimer);
-        const elapsed = Date.now() - startTime;
-        const minDisplayTime = 500;
-        const remainingTime = Math.max(0, minDisplayTime - elapsed);
-
-        setTimeout(dismissLoadingScreen, remainingTime);
       }
     };
     initAuth();
@@ -251,11 +227,7 @@ export const App: React.FC = () => {
     : '/';
 
   return (
-    <>
-      {showLoadingScreen && (
-        <InitialLoadingScreen isFading={loadingScreenFading} />
-      )}
-      <BrowserRouter basename={basename}>
+    <BrowserRouter basename={basename}>
         <ScrollRestorationManager />
         <div className="flex flex-col min-h-screen bg-slate-950 text-slate-100 selection:bg-indigo-500 selection:text-white pb-16 md:pb-0">
         {/* Clean Startup Navigation Header with Portal Switcher */}
@@ -426,6 +398,5 @@ export const App: React.FC = () => {
         />
       </div>
     </BrowserRouter>
-    </>
   );
 };

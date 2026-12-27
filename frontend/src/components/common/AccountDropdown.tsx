@@ -185,14 +185,14 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
         <div
           role="menu"
           aria-orientation="vertical"
-          className="absolute right-0 top-full mt-2.5 w-[310px] sm:w-[340px] max-w-[calc(100vw-1.5rem)] rounded-2xl sm:rounded-3xl shadow-2xl backdrop-blur-2xl z-50 overflow-hidden border transition-all duration-200 animate-in fade-in zoom-in-95 bg-white/95 dark:bg-slate-900/95 border-slate-200/90 dark:border-slate-800/90 shadow-slate-950/20 dark:shadow-[0_20px_50px_rgba(0,0,0,0.7)]"
+          className="absolute right-0 top-full mt-2.5 w-[310px] sm:w-[340px] max-w-[calc(100vw-1.5rem)] rounded-2xl sm:rounded-3xl shadow-2xl backdrop-blur-2xl z-50 overflow-hidden border transition-all duration-200 animate-in fade-in zoom-in-95 bg-white/95 border-slate-200/90 shadow-slate-950/20"
         >
           {/* TOP SECTION: User Profile Info */}
-          <div className="p-4 sm:p-5 flex flex-col items-center text-center bg-slate-50/60 dark:bg-slate-950/40 border-b border-slate-100 dark:border-slate-800/70">
+          <div className="p-4 sm:p-5 flex flex-col items-center text-center bg-slate-50/60 border-b border-slate-100">
             {/* Prominent Circular Avatar */}
             <div className="relative mb-3">
               <div
-                className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-base sm:text-lg font-black tracking-wider shadow-lg ring-4 ring-white dark:ring-slate-800 select-none ${
+                className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-base sm:text-lg font-black tracking-wider shadow-lg ring-4 ring-white select-none ${
                   isHostPortal
                     ? 'bg-gradient-to-tr from-amber-500 via-orange-500 to-amber-400 text-slate-950 shadow-amber-500/25'
                     : 'bg-gradient-to-tr from-indigo-600 via-violet-600 to-indigo-400 text-white shadow-indigo-500/25'
@@ -202,7 +202,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
               </div>
               {/* Online / Active Verification Dot */}
               <span
-                className={`absolute bottom-0 right-0 w-4 h-4 rounded-full border-2 border-white dark:border-slate-900 flex items-center justify-center ${
+                className={`absolute bottom-0 right-0 w-4 h-4 rounded-full border-2 border-white flex items-center justify-center ${
                   isHostPortal ? 'bg-amber-400' : 'bg-emerald-400'
                 }`}
                 title="Verified Session"
@@ -212,12 +212,12 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
             </div>
 
             {/* Full Name */}
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight truncate max-w-full px-2">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight truncate max-w-full px-2">
               {displayName}
             </h3>
 
             {/* Email Address */}
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate max-w-full px-2 mt-0.5">
+            <p className="text-xs font-medium text-slate-500 truncate max-w-full px-2 mt-0.5">
               {displayEmail}
             </p>
 
@@ -226,15 +226,15 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
               <span
                 className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border select-none ${
                   isHostPortal
-                    ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30'
-                    : 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/30'
+                    ? 'bg-amber-500/10 text-amber-700 border-amber-500/30'
+                    : 'bg-indigo-500/10 text-indigo-700 border-indigo-500/30'
                 }`}
               >
                 <i className={isHostPortal ? 'fa-solid fa-house-chimney-user' : 'fa-solid fa-graduation-cap'} />
                 <span>{isHostPortal ? 'Verified Host' : 'Verified Seeker'}</span>
               </span>
 
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 select-none">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-700 border border-emerald-500/30 select-none">
                 <i className="fa-solid fa-shield-halved" />
                 <span>OTI {trustScore}/100</span>
               </span>
@@ -244,9 +244,9 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
             <button
               type="button"
               onClick={handleManageAccount}
-              className="mt-3.5 inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700/90 text-slate-700 dark:text-slate-200 transition-all duration-200 shadow-sm hover:shadow hover:border-slate-300 dark:hover:border-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 dark:focus:ring-indigo-500/40"
+              className="mt-3.5 inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 transition-all duration-200 shadow-sm hover:shadow hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
             >
-              <i className="fa-solid fa-user-gear text-slate-400 dark:text-slate-400 text-xs" />
+              <i className="fa-solid fa-user-gear text-slate-400 text-xs" />
               <span>{t('nav.profile') || 'Manage Account'}</span>
             </button>
           </div>
@@ -257,61 +257,61 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
             <button
               type="button"
               onClick={handleManageAccount}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors duration-200 group hover:bg-slate-100/90 dark:hover:bg-slate-800/70 focus:outline-none focus:bg-slate-100 dark:focus:bg-slate-800"
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors duration-200 group hover:bg-slate-100/90 focus:outline-none focus:bg-slate-100"
             >
-              <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs shrink-0 transition-transform duration-200 group-hover:scale-105 border border-indigo-100 dark:border-indigo-900/40">
+              <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs shrink-0 transition-transform duration-200 group-hover:scale-105 border border-indigo-100">
                 <i className="fa-solid fa-id-card" />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors duration-200">
+                <div className="text-xs font-bold text-slate-800 group-hover:text-indigo-600 transition-colors duration-200">
                   Manage Account
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                <div className="text-[11px] text-slate-500 truncate">
                   Dashboard, telemetry & settings
                 </div>
               </div>
-              <i className="fa-solid fa-chevron-right text-[10px] text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300 group-hover:translate-x-0.5 transition-all duration-200" />
+              <i className="fa-solid fa-chevron-right text-[10px] text-slate-400 group-hover:text-slate-600 group-hover:translate-x-0.5 transition-all duration-200" />
             </button>
 
             {/* 2. Add Another Account Action */}
             <button
               type="button"
               onClick={handleAddAccount}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors duration-200 group hover:bg-slate-100/90 dark:hover:bg-slate-800/70 focus:outline-none focus:bg-slate-100 dark:focus:bg-slate-800"
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors duration-200 group hover:bg-slate-100/90 focus:outline-none focus:bg-slate-100"
             >
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs shrink-0 transition-transform duration-200 group-hover:scale-105 border border-emerald-100 dark:border-emerald-900/40">
+              <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs shrink-0 transition-transform duration-200 group-hover:scale-105 border border-emerald-100">
                 <i className="fa-solid fa-user-plus" />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition-colors duration-200">
+                <div className="text-xs font-bold text-slate-800 group-hover:text-emerald-600 transition-colors duration-200">
                   Add another account
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                <div className="text-[11px] text-slate-500 truncate">
                   Switch or sign into a different profile
                 </div>
               </div>
-              <i className="fa-solid fa-plus text-xs text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-colors duration-200" />
+              <i className="fa-solid fa-plus text-xs text-slate-400 group-hover:text-slate-600 transition-colors duration-200" />
             </button>
           </div>
 
           {/* DIVIDER */}
-          <div className="border-t border-slate-100 dark:border-slate-800/80" />
+          <div className="border-t border-slate-100" />
 
           {/* BOTTOM SECTION: Sign Out Action */}
           <div className="p-2">
             <button
               type="button"
               onClick={handleSignOut}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors duration-200 group hover:bg-rose-50 dark:hover:bg-rose-950/40 focus:outline-none focus:bg-rose-50 dark:focus:bg-rose-950/40"
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors duration-200 group hover:bg-rose-50 focus:outline-none focus:bg-rose-50"
             >
-              <div className="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xs shrink-0 transition-transform duration-200 group-hover:scale-105 border border-rose-100 dark:border-rose-900/40">
+              <div className="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-xs shrink-0 transition-transform duration-200 group-hover:scale-105 border border-rose-100">
                 <i className="fa-solid fa-arrow-right-from-bracket" />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-xs font-bold text-rose-600 dark:text-rose-400">
+                <div className="text-xs font-bold text-rose-600">
                   {t('nav.signOut') || 'Sign Out'}
                 </div>
-                <div className="text-[11px] text-rose-500/80 dark:text-rose-400/70 truncate">
+                <div className="text-[11px] text-rose-500/80 truncate">
                   Invalidate session & return to landing
                 </div>
               </div>
@@ -319,7 +319,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
           </div>
 
           {/* MICRO FOOTER: Security & Legal Safeguards */}
-          <div className="px-4 py-2 bg-slate-50/80 dark:bg-slate-950/60 border-t border-slate-100 dark:border-slate-800/60 text-center flex items-center justify-center gap-2 text-[10px] text-slate-400 dark:text-slate-500 select-none">
+          <div className="px-4 py-2 bg-slate-50/80 border-t border-slate-100 text-center flex items-center justify-center gap-2 text-[10px] text-slate-400 select-none">
             <span>🔒 Section 52 Protected</span>
             <span>•</span>
             <span>₹100 UPI Micro-Escrow</span>
