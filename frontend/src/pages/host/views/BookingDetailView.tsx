@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { Booking } from '../../../types';
 import { getHostBookingDetail, acceptBooking, rejectBooking, cancelBooking, disputeBooking } from '../../../services/host';
+import { downloadBookingReceipt } from '../../../services/bookings';
 import { breakdownFromTotalPrice } from '../../../services/pricing';
 import {
   ResourceHeader,
@@ -30,6 +31,7 @@ export const BookingDetailView: React.FC = () => {
   const [activity, setActivity] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
+  const [downloadingReceipt, setDownloadingReceipt] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [cancelNotice, setCancelNotice] = useState<{
@@ -114,6 +116,19 @@ export const BookingDetailView: React.FC = () => {
       setActionError(err.message || 'Failed to decline booking.');
     } finally {
       setActionLoading(false);
+    }
+  };
+
+  const handleDownloadReceipt = async () => {
+    if (!booking) return;
+    try {
+      setDownloadingReceipt(true);
+      setActionError(null);
+      await downloadBookingReceipt(booking.id);
+    } catch (err: any) {
+      setActionError(err?.message || 'Failed to download booking receipt PDF.');
+    } finally {
+      setDownloadingReceipt(false);
     }
   };
 
@@ -291,10 +306,18 @@ export const BookingDetailView: React.FC = () => {
   const isCompleted = booking.status === 'completed';
 
   // Compute pricing using canonical shared formula (exclude refundable escrow deposit before backing out 5% fee)
-  const { rentalSubtotal: subtotal, platformFee, netPayout: netEarnings } = breakdownFromTotalPrice(
+  const { rentalSubtotal: subtotal, platformFee, netPayout: netEarnings, deposit: escrowDeposit } = breakdownFromTotalPrice(
     booking.total_price,
     booking.deposit_held ?? booking.escrow_deposit_amount
   );
+  const escrowMetricLabel =
+    booking.escrow_status === 'released'
+      ? `₹${escrowDeposit} Released`
+      : booking.escrow_status === 'refunded'
+      ? `₹${escrowDeposit} Refunded`
+      : booking.escrow_status === 'claimed'
+      ? `₹${escrowDeposit} Claimed`
+      : `₹${escrowDeposit} Held`;
 
   return (
     <div className="flex-1 flex flex-col">
@@ -308,13 +331,22 @@ export const BookingDetailView: React.FC = () => {
         subtitle={`Renter: ${renter?.name || booking.user_name || 'Verified Seeker'} • ${booking.total_hours} hrs session`}
         statusBadge={<StatusBadge status={booking.status} type="booking" />}
         metrics={[
-          { label: 'Grand Total', value: `₹${booking.total_price}` },
-          { label: 'Host Net (95%)', value: `₹${netEarnings}` },
-          { label: 'Micro-Escrow', value: '₹100 Held' },
+          { label: 'Grand Total', value: `₹${Number(booking.total_price).toFixed(2)}` },
+          { label: 'Host Net (95%)', value: `₹${Number(netEarnings).toFixed(2)}` },
+          { label: 'Micro-Escrow', value: escrowMetricLabel },
           { label: 'Access Type', value: space?.physical_access_type || 'room_qr' },
         ]}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleDownloadReceipt}
+              disabled={downloadingReceipt}
+              className="px-3.5 py-1.5 rounded-xl border border-slate-700 hover:border-slate-500 text-slate-200 hover:text-white text-xs font-semibold transition flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <i className="fa-solid fa-file-pdf text-xs text-amber-400" />
+              <span>{downloadingReceipt ? 'Preparing...' : 'Receipt PDF'}</span>
+            </button>
             {isPending && (
               <>
                 <button

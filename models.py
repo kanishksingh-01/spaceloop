@@ -540,8 +540,20 @@ class Booking(db.Model):
             "dispute_resolved_at": self.dispute_resolved_at.isoformat() if self.dispute_resolved_at else None,
             "settled_at": self.settled_at.isoformat() if self.settled_at else None,
             "payout_vpa": self.payout_vpa or (self.space.owner.upi_vpa_masked if self.space and self.space.owner else ""),
-            "net_payout_amount": self.net_payout_amount or round(self.total_price * 0.95, 2),
-            "platform_fee_amount": self.platform_fee_amount or round(self.total_price * 0.05, 2),
+            "net_payout_amount": (
+                self.net_payout_amount
+                if (self.net_payout_amount and self.net_payout_amount > 0)
+                else round(max(0.0, float(self.total_price or 0.0) - float(self.escrow_deposit_amount or 100.0)) / 1.05, 2)
+            ),
+            "platform_fee_amount": (
+                self.platform_fee_amount
+                if (self.platform_fee_amount and self.platform_fee_amount > 0)
+                else round(
+                    max(0.0, float(self.total_price or 0.0) - float(self.escrow_deposit_amount or 100.0))
+                    - round(max(0.0, float(self.total_price or 0.0) - float(self.escrow_deposit_amount or 100.0)) / 1.05, 2),
+                    2,
+                )
+            ),
         }
 
 

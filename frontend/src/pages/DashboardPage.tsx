@@ -421,13 +421,17 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ currentUser }) => 
                 <View className="p-3.5 bg-slate-950 rounded-xl border border-slate-800 items-center min-w-[95px] floating-interactive">
                   <Text className="text-[10px] text-slate-400 font-semibold">{t('dashboard.activeSessionsTab')}</Text>
                   <Text className="text-base font-black text-emerald-400">
-                    {bookings.filter(b => b.status === 'confirmed').length}
+                    {bookings.filter(b => b.status === 'confirmed' || b.status === 'active').length}
                   </Text>
                 </View>
                 <View className="p-3.5 bg-slate-950 rounded-xl border border-slate-800 items-center min-w-[95px] floating-interactive">
                   <Text className="text-[10px] text-slate-400 font-semibold">{t('spaceDetail.escrowHold')}</Text>
                   <Text className="text-base font-black text-indigo-400">
-                    {formatCurrency(bookings.filter(b => b.status === 'confirmed').reduce((acc, b) => acc + (b.deposit_held || 100), 0))}
+                    {formatCurrency(
+                      bookings
+                        .filter(b => b.status === 'confirmed' || b.status === 'active')
+                        .reduce((acc, b) => acc + (b.deposit_held || 100), 0)
+                    )}
                   </Text>
                 </View>
               </>

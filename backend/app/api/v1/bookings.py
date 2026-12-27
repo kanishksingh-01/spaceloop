@@ -9,7 +9,7 @@ import base64
 import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
-from flask import Blueprint, request, jsonify, current_app
+from flask import Blueprint, request, jsonify, current_app, send_file
 from flask_login import login_required, current_user
 from PIL import Image
 from config import Config
@@ -436,6 +436,33 @@ def api_booking_detail(booking_id):
         "checked_in_at": booking.arrival_time.isoformat() if booking.arrival_time else None,
         "checked_out_at": booking.departure_time.isoformat() if booking.departure_time else None,
     }), 200
+
+
+@api_v1_bookings.route("/api/booking/<int:booking_id>/receipt", methods=["GET"])
+@login_required
+def api_booking_receipt(booking_id):
+    booking = Booking.query.get_or_404(booking_id)
+    try:
+        authorize(current_user, Permission.BOOKING_VIEW, resource=booking)
+    except ForbiddenError as e:
+        return jsonify({"error": str(e)}), 403
+
+    try:
+        from backend.app.api.v1.booking_receipt import build_booking_receipt_pdf
+
+        pdf_buffer = build_booking_receipt_pdf(booking)
+    except Exception as err:
+        current_app.logger.error(f"[BOOKING_RECEIPT_ERROR] booking={booking_id}: {err}")
+        return jsonify({"error": "Failed to generate booking receipt PDF."}), 500
+
+    response = send_file(
+        pdf_buffer,
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=f"SpaceLoop_Receipt_{booking.id}.pdf",
+    )
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @api_v1_bookings.route("/api/booking/<int:booking_id>/accept", methods=["POST"])

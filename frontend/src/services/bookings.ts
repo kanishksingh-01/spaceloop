@@ -146,6 +146,29 @@ export async function uploadInspectionPhoto(
 }
 
 
+export async function downloadBookingReceipt(bookingId: number): Promise<void> {
+  const res = await fetch(`/api/booking/${bookingId}/receipt`, {
+    method: 'GET',
+    credentials: 'include',
+  });
+
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error || 'Failed to download booking receipt.');
+  }
+
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `SpaceLoop_Receipt_${bookingId}.pdf`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+
 export async function acceptBooking(bookingId: number): Promise<{ success: boolean; message: string; booking: Booking }> {
   return request(`/api/booking/${bookingId}/accept`, {
     method: 'POST',

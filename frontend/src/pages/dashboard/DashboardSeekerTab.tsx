@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, Pressable, Image } from 'react-native';
 import { Booking } from '../../types';
+import { downloadBookingReceipt } from '../../services/bookings';
 import { DashboardBookingSkeleton } from '../../components/common/Skeletons';
 
 interface DashboardSeekerTabProps {
@@ -32,6 +33,20 @@ export const DashboardSeekerTab: React.FC<DashboardSeekerTabProps> = ({
   formatCurrency,
   t,
 }) => {
+  const [downloadingReceiptId, setDownloadingReceiptId] = useState<number | null>(null);
+
+  const handleDownloadReceipt = async (bookingId: number) => {
+    try {
+      setDownloadingReceiptId(bookingId);
+      setCancellationError(null);
+      await downloadBookingReceipt(bookingId);
+    } catch (err: any) {
+      setCancellationError(err?.message || 'Unable to download receipt PDF.');
+    } finally {
+      setDownloadingReceiptId(null);
+    }
+  };
+
   return (
     <View className="space-y-4">
       <View className="flex-row items-center justify-between mb-2">
@@ -47,19 +62,19 @@ export const DashboardSeekerTab: React.FC<DashboardSeekerTabProps> = ({
             <Text className="text-sm font-bold text-emerald-400">✅ Booking Cancelled & Refund Initiated</Text>
             <Text className="text-xs text-emerald-200/90 mt-0.5">
               {cancellationNotice.message}
-              {cancellationNotice.refund_amount !== undefined && (
-                <Text className="font-bold text-emerald-300">
-                  {' '}
-                  Full amount of {formatCurrency(cancellationNotice.refund_amount)} refunded to your source payment method (excluding ₹
-                  {(
-                    cancellationNotice.refund_amount
-                      ? (bookings.find((b) => b.id === cancellationNotice.id)?.total_price || 0) -
-                        cancellationNotice.refund_amount
-                      : 0
-                  ).toFixed(2)}{' '}
-                  platform fee).
-                </Text>
-              )}
+              {cancellationNotice.refund_amount !== undefined && (() => {
+                const cancelledBooking = bookings.find((b) => b.id === cancellationNotice.id);
+                const feeDeducted = cancelledBooking
+                  ? Math.max(0, (cancelledBooking.total_price || 0) - cancellationNotice.refund_amount)
+                  : null;
+                return (
+                  <Text className="font-bold text-emerald-300">
+                    {' '}
+                    Refund of {formatCurrency(cancellationNotice.refund_amount)} initiated to your source payment method
+                    {feeDeducted !== null && feeDeducted > 0 ? ` (excluding ₹${feeDeducted.toFixed(2)} platform fee)` : ''}.
+                  </Text>
+                );
+              })()}
             </Text>
           </View>
           <Pressable
@@ -145,7 +160,17 @@ export const DashboardSeekerTab: React.FC<DashboardSeekerTabProps> = ({
               </View>
             </View>
 
-            <View className="flex-row items-center gap-2 self-stretch md:self-auto justify-end">
+            <View className="flex-row flex-wrap items-center gap-2 self-stretch md:self-auto justify-end">
+              <Pressable
+                onPress={() => handleDownloadReceipt(b.id)}
+                disabled={downloadingReceiptId === b.id}
+                className="px-3 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl transition"
+              >
+                <Text className="text-xs font-medium text-slate-200">
+                  {downloadingReceiptId === b.id ? t('common.loading') : '📄 Receipt PDF'}
+                </Text>
+              </Pressable>
+
               {b.status === 'cancelled' ? (
                 <View className="px-3.5 py-2 bg-slate-800/80 border border-slate-700/60 rounded-xl">
                   <Text className="text-xs font-medium text-slate-400">↩️ Refund Processed</Text>
@@ -156,7 +181,9 @@ export const DashboardSeekerTab: React.FC<DashboardSeekerTabProps> = ({
                     onPress={() => onNavigate(`/session/${b.id}`)}
                     className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 rounded-xl transition"
                   >
-                    <Text className="text-xs font-bold text-white">📱 {t('dashboard.openDoorPass')} →</Text>
+                    <Text className="text-xs font-bold text-white">
+                      {b.status === 'completed' ? '📋 View Report →' : `📱 ${t('dashboard.openDoorPass')} →`}
+                    </Text>
                   </Pressable>
 
                   {b.status !== 'completed' && (

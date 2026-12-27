@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Booking } from '../../types';
+import { downloadBookingReceipt } from '../../services/bookings';
 import { DEFAULT_DEMO_ROOM_PHOTO } from './types';
 
 interface SessionInspectionReportProps {
@@ -26,6 +27,21 @@ export const SessionInspectionReport: React.FC<SessionInspectionReportProps> = (
   const isReleased =
     inspectionResult?.escrow_decision === 'RELEASE_FULL' || booking.escrow_status === 'released';
   const matchScore = booking.condition_match_score || inspectionResult?.condition_match_score || 96;
+  const depositAmount = Number(booking.escrow_deposit_amount ?? booking.deposit_held ?? 100);
+  const [downloadingReceipt, setDownloadingReceipt] = useState(false);
+  const [receiptError, setReceiptError] = useState<string | null>(null);
+
+  const handleDownloadReceipt = async () => {
+    try {
+      setDownloadingReceipt(true);
+      setReceiptError(null);
+      await downloadBookingReceipt(booking.id);
+    } catch (err: any) {
+      setReceiptError(err?.message || 'Unable to download receipt PDF.');
+    } finally {
+      setDownloadingReceipt(false);
+    }
+  };
 
   return (
     <div
@@ -210,7 +226,7 @@ export const SessionInspectionReport: React.FC<SessionInspectionReportProps> = (
       >
         <div>
           <div className="text-sm font-bold text-white flex items-center gap-2">
-            <span>₹100 Micro-Escrow:</span>
+            <span>₹{depositAmount} Micro-Escrow:</span>
             <span className={isReleased ? 'text-emerald-400' : 'text-amber-400'}>
               {isReleased
                 ? 'Released Instantly via UPI VPA'
@@ -234,8 +250,22 @@ export const SessionInspectionReport: React.FC<SessionInspectionReportProps> = (
         </span>
       </div>
 
+      {receiptError && (
+        <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
+          ⚠️ {receiptError}
+        </div>
+      )}
+
       {/* Navigation Buttons */}
       <div className="flex flex-col sm:flex-row gap-3 pt-2">
+        <button
+          type="button"
+          onClick={handleDownloadReceipt}
+          disabled={downloadingReceipt}
+          className="flex-1 py-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-2xl text-white font-bold text-sm cursor-pointer transition disabled:opacity-60"
+        >
+          {downloadingReceipt ? 'Preparing PDF...' : '📄 Download Receipt (PDF)'}
+        </button>
         <button
           type="button"
           onClick={() => onNavigate('/dashboard')}
